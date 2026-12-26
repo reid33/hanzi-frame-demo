@@ -8,7 +8,12 @@
 <meta name="apple-mobile-web-app-title" content="识字画框">
 <title>每日识字画框 · 绘本播音版</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+    touch-action: manipulation;
+  }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     background: #FAF6EE; color: #1E2228;
@@ -19,27 +24,38 @@
   .frame {
     position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px;
     border: 1.5px solid #E5DBC9; border-radius: 20px;
-    padding: 12px 22px 12px 22px;
+    padding: 10px 22px 12px 22px;
     display: -webkit-flex; display: flex;
     -webkit-flex-direction: column; flex-direction: column;
     -webkit-justify-content: space-between; justify-content: space-between;
     background: #FAF6EE;
-    overflow: hidden;
   }
 
   /* Quiet corner progress & part selector trigger */
   .corner-idx {
-    position: absolute; top: 12px; right: 16px; z-index: 10;
-    padding: 5px 13px; border-radius: 14px;
+    position: absolute; top: 12px; right: 14px; z-index: 15;
+    padding: 5px 12px; border-radius: 14px;
     font-size: 13px; font-weight: 600; color: #8C8375;
-    background: rgba(255, 254, 250, 0.90); border: 1px solid #E6DCCB;
-    cursor: pointer;
+    background: rgba(255, 254, 250, 0.94); border: 1px solid #E6DCCB;
+    cursor: pointer; white-space: nowrap;
   }
   .corner-idx:active { background: #EFE7D8; color: #1E2228; }
 
-  /* Top Pinyin Bar */
+  /* Optional audio-unlock banner (only shown if autoplay is blocked; floats cleanly above words-row) */
+  .unlock-banner {
+    display: none;
+    position: fixed; bottom: 112px; left: 50%; z-index: 95;
+    -webkit-transform: translateX(-50%); transform: translateX(-50%);
+    background: #D14334; color: #FFF; font-size: 16px; font-weight: 700;
+    padding: 10px 24px; border-radius: 24px; border: 0; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(209, 67, 52, 0.34);
+  }
+  .unlock-banner.show { display: block; }
+
+  /* Top Pinyin Bar (safe horizontal padding keeps it clear of .corner-idx) */
   .top-pinyin-wrap {
-    height: 62px; -webkit-flex-shrink: 0; flex-shrink: 0;
+    min-height: 62px; -webkit-flex-shrink: 0; flex-shrink: 0;
+    padding: 0 148px 0 16px;
     display: -webkit-flex; display: flex;
     -webkit-align-items: center; align-items: center;
     -webkit-justify-content: center; justify-content: center;
@@ -48,10 +64,11 @@
     display: -webkit-inline-flex; display: inline-flex;
     -webkit-align-items: center; align-items: center;
     -webkit-justify-content: center; justify-content: center;
-    padding: 4px 18px; border-radius: 18px;
+    -webkit-flex-wrap: nowrap; flex-wrap: nowrap;
+    padding: 4px 16px; border-radius: 18px;
     border: 2px solid transparent;
     cursor: pointer;
-    transition: background-color 0.3s ease, border-color 0.3s ease;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
   }
   .pinyin-row.focus-spell {
     background: #FFF4EC;
@@ -60,36 +77,61 @@
   .py-spell-wrap {
     display: -webkit-inline-flex; display: inline-flex;
     -webkit-align-items: center; align-items: center;
-    opacity: 0.78;
-    transition: opacity 0.3s ease;
+    opacity: 0.85;
+    transition: opacity 0.25s ease;
   }
   .pinyin-row.focus-spell .py-spell-wrap { opacity: 1; }
   .py-spell {
     display: -webkit-inline-flex; display: inline-flex;
     -webkit-align-items: center; align-items: center;
-    font-size: 26px; font-weight: 700; margin-right: 10px;
+    font-size: 25px; font-weight: 700; margin-right: 10px;
     background: #FFFEFA; border: 1.5px solid #E5DAC8;
-    padding: 3px 13px; border-radius: 13px;
+    padding: 3px 12px; border-radius: 13px; white-space: nowrap;
   }
   .py-init { color: #2B6CB0; }
   .py-med { color: #24887A; }
   .py-fin { color: #C84334; }
-  .py-dot { color: #BFB4A3; margin: 0 5px; font-size: 20px; }
-  .py-arrow { color: #9E9484; font-size: 23px; margin-right: 10px; font-weight: 600; }
+  .py-dot { color: #BFB4A3; margin: 0 4px; font-size: 19px; }
+  .py-arrow { color: #9E9484; font-size: 21px; margin-right: 10px; font-weight: 600; }
   .py-zt {
     font-size: 15px; font-weight: 700; color: #2D7A57;
     background: #E8F5EE; border: 1px solid #C2E2D0;
-    padding: 4px 11px; border-radius: 12px; margin-right: 10px;
+    padding: 4px 10px; border-radius: 12px; margin-right: 10px; white-space: nowrap;
+  }
+  .py-qs {
+    font-size: 14px; font-weight: 700; color: #8A5A2B;
+    background: #FDF3E3; border: 1px solid #EED4AD;
+    padding: 3px 9px; border-radius: 11px; margin-right: 7px; white-space: nowrap;
   }
   .pinyin {
     font-size: 48px; font-weight: 700; line-height: 1.05;
-    color: #1E2228; letter-spacing: 2px;
+    color: #1E2228; letter-spacing: 2px; white-space: nowrap;
   }
-  .pinyin.poly { font-size: 40px; letter-spacing: 1px; }
+  /* Paired polyphone group: [b·èi → bèi]  [b·ēi → bēi]  [多音] */
+  .poly-pair {
+    display: -webkit-inline-flex; display: inline-flex;
+    -webkit-align-items: center; align-items: center;
+    background: #FFFEFA; border: 1.5px solid #E5DAC8;
+    border-radius: 14px; padding: 4px 12px; margin-right: 10px;
+    white-space: nowrap;
+  }
+  .poly-pair.alt {
+    background: #FFFBF6; border-color: #ECCBB8;
+  }
+  .poly-pair .py-mini-spell {
+    font-size: 20px; font-weight: 700;
+  }
+  .poly-pair .py-mini-arrow {
+    color: #A29889; font-size: 18px; margin: 0 7px; font-weight: 600;
+  }
+  .poly-pair .py-mini-syl {
+    font-size: 32px; font-weight: 700; color: #1E2228; line-height: 1;
+  }
   .poly-tag {
-    display: none; margin-left: 10px; padding: 3px 10px;
+    display: none; margin-left: 2px; padding: 3px 10px;
     border-radius: 11px; font-size: 14px; font-weight: 700;
     color: #B94A22; background: #FDECE4; border: 1px solid #F2C6B4;
+    white-space: nowrap;
   }
   .poly-tag.show { display: inline-block; }
 
@@ -129,7 +171,10 @@
     object-fit: contain; display: block;
     mix-blend-mode: multiply;
     -webkit-mix-blend-mode: multiply;
+    opacity: 1;
+    transition: opacity 0.18s ease;
   }
+  #illus-img.loading { opacity: 0; }
 
   /* WORDS ROW: Bold oversized KaiTi words, tight clean padding, NO tiny word pinyin */
   .words-row {
@@ -143,42 +188,49 @@
     -webkit-flex: 1; flex: 1; min-width: 0;
     background: #FFFEFA; border: 1.5px solid #E5DAC8; border-radius: 16px;
     box-shadow: 0 3px 10px rgba(100, 82, 54, 0.04);
-    margin: 0 5px; padding: 2px 8px;
+    margin: 0 5px; padding: 2px 10px;
     display: -webkit-flex; display: flex;
     -webkit-align-items: center; align-items: center;
     -webkit-justify-content: center; justify-content: center;
     cursor: pointer;
     position: relative;
-    transition: background-color 0.25s ease, border-color 0.25s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
   }
   .word-card:first-child { margin-left: 0; }
   .word-card:last-child { margin-right: 0; }
-  .word-card.w-wide { -webkit-flex: 1.38; flex: 1.38; }
+  .word-card.w-wide { -webkit-flex: 1.44; flex: 1.44; }
   .word-card.w-alt { background: #FFFBF6; border-color: #ECCBB8; }
-  .word-card:active { background: #FFF4EC; border-color: #D14334; }
+  .word-card.is-playing,
+  .word-card:active {
+    background: #FFF4EC; border-color: #D14334;
+  }
+  /* Inline subtle alt-tone pill placed cleanly to the left of polyphone's 3rd word so it never covers characters */
   .alt-badge {
-    position: absolute; top: 5px; right: 10px;
     font-size: 13px; font-weight: 700; color: #B94A22;
-    background: #FDECE4; padding: 1px 7px; border-radius: 8px;
+    background: #FDECE4; border: 1px solid #F2C6B4;
+    padding: 2px 7px; border-radius: 8px;
+    margin-right: 8px; -webkit-flex-shrink: 0; flex-shrink: 0;
+    line-height: 1.2;
   }
   .word-txt {
     font-size: 54px; line-height: 1; letter-spacing: 6px;
     font-family: "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", serif;
     color: #1E2228; white-space: nowrap;
   }
-  .word-txt.len4 { font-size: 46px; letter-spacing: 3px; }
+  .word-txt.len4 { font-size: 44px; letter-spacing: 2px; }
   .hl { color: #D14334; font-weight: 700; }
 
-  /* Floating Controls (auto-hide) */
+  /* Floating Controls: positioned cleanly ABOVE the bottom words-row so it never blocks word taps */
   .controls {
-    position: fixed; left: 50%; bottom: 14px;
+    position: fixed; left: 50%; bottom: 112px;
     -webkit-transform: translateX(-50%); transform: translateX(-50%);
     background: rgba(30, 34, 40, 0.90); color: #FFF;
     padding: 7px 12px; border-radius: 26px;
     display: -webkit-flex; display: flex;
     -webkit-align-items: center; align-items: center;
-    z-index: 40; transition: opacity 0.3s ease;
+    z-index: 40; transition: opacity 0.28s ease;
     white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   }
   .controls.hidden { opacity: 0; pointer-events: none; }
   .cbtn {
@@ -267,24 +319,29 @@
   }
   .start-btn:disabled { opacity: 0.5; cursor: wait; }
 
-  @media (max-height: 660px) {
-    .top-pinyin-wrap { height: 50px; }
+  @media (max-height: 620px) {
+    .top-pinyin-wrap { min-height: 50px; }
     .pinyin { font-size: 40px; }
-    .pinyin.poly { font-size: 34px; }
-    .py-spell { font-size: 22px; padding: 2px 10px; }
+    .py-spell { font-size: 21px; padding: 2px 10px; }
+    .poly-pair .py-mini-spell { font-size: 17px; }
+    .poly-pair .py-mini-syl { font-size: 26px; }
     .words-row { height: 74px; margin-top: 8px; }
     .word-txt { font-size: 44px; letter-spacing: 4px; }
-    .word-txt.len4 { font-size: 38px; letter-spacing: 2px; }
+    .word-txt.len4 { font-size: 36px; letter-spacing: 1px; }
+    .controls { bottom: 96px; }
   }
   @media (orientation: portrait) {
+    .top-pinyin-wrap { padding: 34px 8px 0 8px; }
     .hero-area { -webkit-flex-direction: column; flex-direction: column; }
     .illus-free { margin-left: 0; margin-top: 10px; }
-    .word-txt { font-size: 44px; letter-spacing: 3px; }
-    .word-txt.len4 { font-size: 34px; letter-spacing: 1px; }
+    .word-txt { font-size: 42px; letter-spacing: 3px; }
+    .word-txt.len4 { font-size: 32px; letter-spacing: 1px; }
   }
 </style>
 </head>
 <body>
+
+<button class="unlock-banner" id="unlock-banner">点此开启声音</button>
 
 <div class="frame" id="stage">
   <div class="corner-idx" id="corner-idx" title="切换分辑 / 选字">第1辑 · 001 / 100</div>
@@ -345,15 +402,18 @@
 <script>
 (function () {
   var MANIFEST = null;
+  var DATA_VER = "20261227v2";
   var ACTIVE_PART = null;
   var ITEMS = [];
   var PART_CACHE = {};
+  var partReqToken = 0;
 
   var curIdx = 0;
   var playing = true;
   var soundOn = true;
   var randomMode = false;
   var forceAuto = false;
+  var drawerWasPlaying = false;
   var qsPart = null;
   var qsIdx = null;
 
@@ -367,10 +427,12 @@
   } catch (e) {}
 
   var timers = [];
-  var animToken = 0;
+  var flowToken = 0;
   var rafId = null;
   var ctrlTimer = null;
   var currentAnimEls = [];
+  var lastManualUrl = "";
+  var lastManualAt = 0;
 
   var elHeroArea = document.getElementById("hero-area");
   var elGridWrap = document.getElementById("grid-wrap");
@@ -390,16 +452,249 @@
   var elDrawerMask = document.getElementById("drawer-mask");
   var elPartTabs = document.getElementById("part-tabs");
   var elDrawerGrid = document.getElementById("drawer-grid");
+  var elUnlockBanner = document.getElementById("unlock-banner");
 
+  /* ===== Single-instance iOS 12-safe Audio Element + Silent WAV Unlock ===== */
+  var SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
   var audioEl = document.createElement("audio");
   audioEl.setAttribute("playsinline", "true");
-  var preloadImg = new Image();
-  var preloadAudio = document.createElement("audio");
-  preloadAudio.preload = "auto";
+  audioEl.setAttribute("webkit-playsinline", "true");
+  audioEl.preload = "auto";
+  var playSeq = 0;
+  var activeAudioCleanup = null;
+
+  function unlockAudioSync() {
+    try {
+      audioEl._logicalSrc = SILENT_WAV;
+      audioEl.src = SILENT_WAV;
+      var p = audioEl.play();
+      if (p && p.catch) p.catch(function () {});
+      elUnlockBanner.className = "unlock-banner";
+    } catch (e) {}
+  }
+
+  /* ===== XHR Blob LRU Audio Preloader (bypasses iOS Safari ignoring preload="auto") ===== */
+  var AudioBank = (function () {
+    var MAX_CACHE = 24; // ~4 full chars (6 clips each), < 1MB RAM safe for iPad mini 2
+    var cache = {};     // url -> blobUrl
+    var order = [];     // LRU keys
+    var inflight = {};  // url -> true
+    var canBlob = (typeof Blob !== "undefined" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function");
+
+    function touch(url) {
+      var i = order.indexOf(url);
+      if (i !== -1) order.splice(i, 1);
+      order.push(url);
+    }
+
+    function evictIfNeeded() {
+      while (order.length > MAX_CACHE) {
+        var old = order.shift();
+        if (cache[old]) {
+          try { URL.revokeObjectURL(cache[old]); } catch (e) {}
+          delete cache[old];
+        }
+      }
+    }
+
+    function prefetch(url) {
+      if (!canBlob || !url || cache[url] || inflight[url]) return;
+      inflight[url] = true;
+      try {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+        xhr.responseType = "blob";
+        xhr.timeout = 12000;
+        xhr.onload = function () {
+          delete inflight[url];
+          if (xhr.status === 200 && xhr.response && xhr.response.size > 400) {
+            try {
+              var b = new Blob([xhr.response], { type: "audio/mpeg" });
+              cache[url] = URL.createObjectURL(b);
+              touch(url);
+              evictIfNeeded();
+            } catch (e) {}
+          }
+        };
+        xhr.onerror = xhr.ontimeout = function () { delete inflight[url]; };
+        xhr.send();
+      } catch (e) {
+        delete inflight[url];
+      }
+    }
+
+    function getCached(url) {
+      if (cache[url]) {
+        touch(url);
+        return cache[url];
+      }
+      return null;
+    }
+
+    function prefetchChar(item, includeWords) {
+      if (!item) return;
+      var c = item.code;
+      var q = "?v=" + DATA_VER;
+      prefetch("audio/" + c + "_c.mp3" + q);
+      prefetch("audio/" + c + "_aa.mp3" + q);
+      prefetch("audio/" + c + "_ap.mp3" + q);
+      if (includeWords) {
+        for (var i = 0; i < item.w.length; i++) {
+          prefetch("audio/" + c + "_w" + i + ".mp3" + q);
+        }
+      }
+    }
+
+    return { prefetch: prefetch, getCached: getCached, prefetchChar: prefetchChar };
+  })();
+
+  /* ===== Image Preload Cache (eliminates old-image ghosting on swap) ===== */
+  var IMG_CACHE = {};
+  function preloadImage(src) {
+    if (!src || IMG_CACHE[src]) return;
+    var im = new Image();
+    im.onload = function () { IMG_CACHE[src] = true; };
+    im.src = src;
+  }
+
+  function audioUrl(code, suffix) {
+    return "audio/" + code + "_" + suffix + ".mp3?v=" + DATA_VER;
+  }
+
+  function imgUrl(code) {
+    return "img/" + code + ".jpg?v=1";
+  }
+
+  function stopAudio() {
+    playSeq++;
+    if (activeAudioCleanup) {
+      activeAudioCleanup();
+      activeAudioCleanup = null;
+    }
+    try { audioEl.pause(); } catch (e) {}
+  }
+
+  /**
+   * Event-driven, zero-cutoff audio clip player (iOS 12 Safari + desktop Chrome safe).
+   * NEVER writes currentTime=0 on a newly assigned src (eliminates iOS 12 InvalidStateError!).
+   */
+  function playClip(url, estMs, token, onDone) {
+    stopAudio();
+    var seq = playSeq;
+    var finished = false;
+    var started = false;
+    var retriedDirect = false;
+    var loadWatchdog = null;
+    var playWatchdog = null;
+
+    function cleanup() {
+      if (loadWatchdog) { clearTimeout(loadWatchdog); loadWatchdog = null; }
+      if (playWatchdog) { clearTimeout(playWatchdog); playWatchdog = null; }
+      audioEl.removeEventListener("playing", onPlaying);
+      audioEl.removeEventListener("ended", onEnded);
+      audioEl.removeEventListener("error", onError);
+      audioEl.removeEventListener("timeupdate", onTimeUpdate);
+      if (activeAudioCleanup === cleanup) activeAudioCleanup = null;
+    }
+
+    function finish(reason) {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      if (seq !== playSeq || token !== flowToken) return;
+      if (onDone) onDone(reason);
+    }
+
+    if (!soundOn || !url) {
+      var mTimer = setTimeout(function () { finish("muted"); }, Math.min(Math.max(estMs || 1000, 700), 2600));
+      activeAudioCleanup = function () { clearTimeout(mTimer); };
+      return;
+    }
+
+    function armPlayWatchdog() {
+      if (playWatchdog) clearTimeout(playWatchdog);
+      var durMs = (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0)
+        ? Math.ceil(audioEl.duration * 1000)
+        : (estMs || 3500);
+      // Generous 2800ms safety margin AFTER playback truly starts -> NEVER clips a real tail!
+      playWatchdog = setTimeout(function () { finish("play_watchdog"); }, Math.max(durMs + 2800, 4200));
+    }
+
+    function onPlaying() {
+      if (seq !== playSeq || token !== flowToken) return;
+      started = true;
+      if (loadWatchdog) { clearTimeout(loadWatchdog); loadWatchdog = null; }
+      armPlayWatchdog();
+    }
+
+    function onTimeUpdate() {
+      // Guard against rare iOS 12 Safari bug where audio pauses right at EOF without firing ended
+      if (started && audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0.2) {
+        if (audioEl.currentTime >= audioEl.duration - 0.04 && audioEl.paused) {
+          finish("timeupdate_eof");
+        }
+      }
+    }
+
+    function onEnded() { finish("ended"); }
+
+    function onError() {
+      if (seq !== playSeq || token !== flowToken) return;
+      if (!retriedDirect && audioEl.src && audioEl.src.indexOf("blob:") === 0) {
+        retriedDirect = true;
+        startSrc(url);
+        return;
+      }
+      finish("error");
+    }
+
+    function startSrc(resolvedSrc) {
+      var same = (audioEl._logicalSrc === resolvedSrc && audioEl.readyState >= 1);
+      if (same) {
+        try { audioEl.currentTime = 0; } catch (e) {}
+      } else {
+        audioEl._logicalSrc = resolvedSrc;
+        audioEl.src = resolvedSrc;
+        try { audioEl.load(); } catch (e) {}
+      }
+      var pr;
+      try {
+        pr = audioEl.play();
+      } catch (e) {
+        finish("play_throw");
+        return;
+      }
+      if (pr && pr.catch) {
+        pr.catch(function (err) {
+          if (seq !== playSeq || token !== flowToken) return;
+          if (err && err.name === "NotAllowedError") {
+            elUnlockBanner.className = "unlock-banner show";
+          }
+          finish("play_reject");
+        });
+      }
+    }
+
+    activeAudioCleanup = cleanup;
+    audioEl.addEventListener("playing", onPlaying);
+    audioEl.addEventListener("ended", onEnded);
+    audioEl.addEventListener("error", onError);
+    audioEl.addEventListener("timeupdate", onTimeUpdate);
+
+    // 8s load watchdog: prevents permanent freeze on slow/offline GitHub Pages
+    loadWatchdog = setTimeout(function () {
+      if (!started) finish("load_timeout");
+    }, 8000);
+
+    var blobUrl = AudioBank.getCached(url);
+    startSrc(blobUrl || url);
+  }
 
   function loadJson(url, cb) {
     var xhr = new XMLHttpRequest();
-    xhr.open("GET", url + (url.indexOf("?") === -1 ? "?v=20261227" : ""), true);
+    var sep = url.indexOf("?") === -1 ? "?" : "&";
+    xhr.open("GET", url + sep + "v=" + DATA_VER, true);
+    xhr.timeout = 12000;
     xhr.onreadystatechange = function () {
       if (xhr.readyState === 4) {
         if (xhr.status === 200 || xhr.status === 0) {
@@ -410,6 +705,8 @@
         }
       }
     };
+    xhr.onerror = function () { cb(new Error("Network error"), null); };
+    xhr.ontimeout = function () { cb(new Error("Timeout"), null); };
     xhr.send();
   }
 
@@ -436,18 +733,7 @@
     elIllusWrap.style.height = imgSize + "px";
   }
   window.addEventListener("resize", fitLayout);
-  window.addEventListener("orientationchange", function () { setTimeout(fitLayout, 120); });
-
-  function playAudio(src) {
-    if (!soundOn || !src) return;
-    try {
-      audioEl.pause();
-      audioEl.src = src;
-      audioEl.currentTime = 0;
-      var pr = audioEl.play();
-      if (pr && pr.catch) pr.catch(function () {});
-    } catch (e) {}
-  }
+  window.addEventListener("orientationchange", function () { setTimeout(fitLayout, 280); });
 
   function cancelRaf() {
     if (rafId !== null && typeof cancelAnimationFrame !== "undefined") {
@@ -472,6 +758,22 @@
     return n < 10 ? "00" + n : (n < 100 ? "0" + n : "" + n);
   }
 
+  function clearHighlights() {
+    elPinyinRow.className = "pinyin-row";
+    var cards = elWords.querySelectorAll(".word-card");
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].className = cards[i].className.replace(/\bis-playing\b/g, "").replace(/\s+/g, " ").trim();
+    }
+  }
+
+  function completeAllStrokes() {
+    for (var i = 0; i < currentAnimEls.length; i++) {
+      currentAnimEls[i].mp.setAttribute("opacity", "0");
+      currentAnimEls[i].solid.setAttribute("fill", "#1E2228");
+      currentAnimEls[i].solid.setAttribute("opacity", "1");
+    }
+  }
+
   function medPath(med) {
     if (!med || !med.length) return "";
     var d = "M " + med[0][0] + " " + med[0][1];
@@ -486,22 +788,58 @@
       var dy = med[i][1] - med[i - 1][1];
       s += Math.sqrt(dx * dx + dy * dy);
     }
-    return Math.max(s, 60);
+    return Math.max(s, 40);
   }
 
-  function buildFormula(spList) {
-    if (!spList || !spList.length) return "";
-    var sp = spList[0];
-    if (sp.type === "zhengti") return '<span class="py-zt">整体认读</span>';
-    if (sp.type === "zero" || sp.parts.length < 2) return '<span class="py-zt">直接认读</span>';
-    var h = '<span class="py-spell">';
-    if (sp.parts.length === 2) {
-      h += '<span class="py-init">' + sp.parts[0] + '</span><span class="py-dot">·</span><span class="py-fin">' + sp.parts[1] + '</span>';
-    } else {
-      h += '<span class="py-init">' + sp.parts[0] + '</span><span class="py-dot">·</span><span class="py-med">' + sp.parts[1] + '</span><span class="py-dot">·</span><span class="py-fin">' + sp.parts[2] + '</span>';
+  function renderPartsHtml(parts) {
+    if (parts.length === 2) {
+      return '<span class="py-init">' + parts[0] + '</span><span class="py-dot">·</span><span class="py-fin">' + parts[1] + '</span>';
     }
-    h += '</span><span class="py-arrow">→</span>';
-    return h;
+    return '<span class="py-init">' + parts[0] + '</span><span class="py-dot">·</span><span class="py-med">' + parts[1] + '</span><span class="py-dot">·</span><span class="py-fin">' + parts[2] + '</span>';
+  }
+
+  /* Renders single-reading formula OR paired dual-reading polyphone pills cleanly */
+  function renderTopPinyin(item) {
+    var spList = item.sp || [];
+    if (item.d && spList.length > 1) {
+      var h = "";
+      for (var i = 0; i < spList.length; i++) {
+        var sp = spList[i];
+        var cls = (i === 0) ? "poly-pair" : "poly-pair alt";
+        h += '<span class="' + cls + '">';
+        if (sp.type === "neutral") {
+          h += '<span class="py-qs">轻声</span><span class="py-mini-syl">' + sp.syl + '</span>';
+        } else if (sp.type === "zhengti") {
+          h += '<span class="py-zt" style="margin-right:6px;padding:2px 8px;font-size:13px;">整体</span><span class="py-mini-syl">' + sp.syl + '</span>';
+        } else if (sp.parts && sp.parts.length >= 2) {
+          h += '<span class="py-mini-spell">' + renderPartsHtml(sp.parts) + '</span>'
+            + '<span class="py-mini-arrow">→</span>'
+            + '<span class="py-mini-syl">' + sp.syl + '</span>';
+        } else {
+          h += '<span class="py-mini-syl">' + sp.syl + '</span>';
+        }
+        h += '</span>';
+      }
+      elFormula.innerHTML = h;
+      elPinyin.style.display = "none";
+      elPolyTag.className = "poly-tag show";
+    } else {
+      elPinyin.style.display = "";
+      elPinyin.textContent = item.p;
+      elPolyTag.className = "poly-tag";
+      var sp0 = spList[0];
+      if (!sp0) {
+        elFormula.innerHTML = "";
+      } else if (sp0.type === "zhengti") {
+        elFormula.innerHTML = '<span class="py-zt">整体认读</span>';
+      } else if (sp0.type === "neutral") {
+        elFormula.innerHTML = '<span class="py-qs">轻声</span>';
+      } else if (sp0.type === "zero" || !sp0.parts || sp0.parts.length < 2) {
+        elFormula.innerHTML = '<span class="py-zt">直接认读</span>';
+      } else {
+        elFormula.innerHTML = '<span class="py-spell">' + renderPartsHtml(sp0.parts) + '</span><span class="py-arrow">→</span>';
+      }
+    }
   }
 
   function buildHero(item) {
@@ -543,7 +881,7 @@
     }
 
     for (var k = 0; k < strokes.length; k++) {
-      var cid = "c" + animToken + "_" + k;
+      var cid = "c" + flowToken + "_" + k;
       var cp = document.createElementNS(ns, "clipPath");
       cp.setAttribute("id", cid);
       var cpath = document.createElementNS(ns, "path");
@@ -558,7 +896,6 @@
       g.appendChild(solid);
 
       var mp = document.createElementNS(ns, "path");
-      var len = Math.ceil(medLen(medians[k])) + 180;
       mp.setAttribute("d", medPath(medians[k]));
       mp.setAttribute("fill", "none");
       mp.setAttribute("stroke", "#D14334");
@@ -566,69 +903,69 @@
       mp.setAttribute("stroke-linecap", "round");
       mp.setAttribute("stroke-linejoin", "round");
       mp.setAttribute("clip-path", "url(#" + cid + ")");
-      mp.setAttribute("stroke-dasharray", len + " " + len);
-      mp.setAttribute("stroke-dashoffset", String(len));
-      mp.setAttribute("opacity", "0");
       g.appendChild(mp);
 
-      animEls.push({ solid: solid, mp: mp, len: len });
+      var rawLen = medLen(medians[k]);
+      try {
+        var gl = mp.getTotalLength();
+        if (gl && isFinite(gl) && gl > 10) rawLen = gl;
+      } catch (e) {}
+
+      // Exact dash + generous gap eliminates short-stroke 65% stall while preventing round-cap bleed!
+      var dash = Math.ceil(rawLen) + 18;
+      var gap = Math.ceil(rawLen) + 260;
+      mp.setAttribute("stroke-dasharray", dash + " " + gap);
+      mp.setAttribute("stroke-dashoffset", String(dash));
+      mp.setAttribute("opacity", "0");
+
+      animEls.push({ solid: solid, mp: mp, dash: dash, rawLen: rawLen });
     }
     return animEls;
   }
 
-  function runPass(animEls, startK, strokeMs, gapMs, token, doneCb) {
+  function runPass(animEls, speedScale, gapMs, token, doneCb) {
     cancelRaf();
     var n = animEls.length;
     for (var r = 0; r < n; r++) {
       animEls[r].mp.setAttribute("opacity", "0");
-      animEls[r].mp.setAttribute("stroke-dashoffset", String(animEls[r].len));
-      if (r < startK) {
-        animEls[r].solid.setAttribute("fill", "#1E2228");
-        animEls[r].solid.setAttribute("opacity", "1");
-      } else {
-        animEls[r].solid.setAttribute("opacity", "0");
-      }
+      animEls[r].mp.setAttribute("stroke-dashoffset", String(animEls[r].dash));
+      animEls[r].solid.setAttribute("opacity", "0");
     }
 
     function nextStroke(k) {
-      if (token !== animToken) return;
+      if (token !== flowToken) return;
       if (k >= n) {
         if (doneCb) doneCb();
         return;
       }
       var obj = animEls[k];
+      // Length-adaptive stroke duration: short dots glide briskly, long strokes feel natural
+      var baseMs = Math.max(250, Math.min(640, Math.round(180 + obj.rawLen * 0.52)));
+      var strokeMs = Math.round(baseMs * speedScale);
       obj.mp.setAttribute("opacity", "1");
-      obj.mp.setAttribute("stroke-dashoffset", String(obj.len));
+      obj.mp.setAttribute("stroke-dashoffset", String(obj.dash));
 
       var t0 = Date.now();
       function tick() {
-        if (token !== animToken) return;
+        if (token !== flowToken) return;
         var p = (Date.now() - t0) / strokeMs;
         if (p >= 1) {
           obj.mp.setAttribute("opacity", "0");
           obj.solid.setAttribute("fill", "#D14334");
           obj.solid.setAttribute("opacity", "1");
           later(function () {
-            if (token !== animToken) return;
+            if (token !== flowToken) return;
             obj.solid.setAttribute("fill", "#1E2228");
             later(function () { nextStroke(k + 1); }, gapMs);
-          }, 130);
+          }, 115);
           return;
         }
-        obj.mp.setAttribute("stroke-dashoffset", String(Math.max(0, Math.round(obj.len * (1 - p)))));
+        obj.mp.setAttribute("stroke-dashoffset", String(Math.max(0, Math.round(obj.dash * (1 - p)))));
         rafId = requestAnimationFrame(tick);
       }
       rafId = requestAnimationFrame(tick);
     }
-    nextStroke(startK);
-  }
-
-  function preloadNext(nextIndex) {
-    if (!ITEMS.length) return;
-    var nxt = ITEMS[(nextIndex + ITEMS.length) % ITEMS.length];
-    if (!nxt) return;
-    preloadImg.src = "img/" + nxt.code + ".jpg?v=1";
-    try { preloadAudio.src = "audio/" + nxt.code + "_c.mp3"; } catch (e) {}
+    nextStroke(0);
   }
 
   function getNextIndex() {
@@ -640,11 +977,31 @@
     return (curIdx + 1) % ITEMS.length;
   }
 
+  function setIllustration(code) {
+    var src = imgUrl(code);
+    if (IMG_CACHE[src]) {
+      elIllus.onload = null;
+      elIllus.onerror = null;
+      elIllus.className = "";
+      elIllus.src = src;
+      return;
+    }
+    elIllus.className = "loading";
+    elIllus.onload = function () {
+      IMG_CACHE[src] = true;
+      elIllus.className = "";
+    };
+    elIllus.onerror = function () { elIllus.className = ""; };
+    elIllus.src = src;
+  }
+
+  /* ===== Deterministic Event-Driven 4-Phase Teaching State Machine ===== */
   function renderChar(idx) {
     if (!ITEMS.length) return;
+    stopAudio();
     clearTimers();
-    animToken++;
-    var token = animToken;
+    flowToken++;
+    var token = flowToken;
     curIdx = (idx + ITEMS.length) % ITEMS.length;
 
     try {
@@ -656,16 +1013,8 @@
     var code = item.code;
     elCorner.textContent = ACTIVE_PART.title + " · " + pad3(curIdx + 1) + " / " + ITEMS.length;
     elPinyinRow.className = "pinyin-row";
-    elFormula.innerHTML = buildFormula(item.sp);
-    elPinyin.textContent = item.p;
-    if (item.d) {
-      elPinyin.className = "pinyin poly";
-      elPolyTag.className = "poly-tag show";
-    } else {
-      elPinyin.className = "pinyin";
-      elPolyTag.className = "poly-tag";
-    }
-    elIllus.src = "img/" + code + ".jpg?v=1";
+    renderTopPinyin(item);
+    setIllustration(code);
 
     var wHtml = "";
     for (var i = 0; i < item.w.length; i++) {
@@ -689,50 +1038,105 @@
     currentAnimEls = buildHero(item);
     fitLayout();
 
-    // Silently preload next character's image & intro audio
+    // Preload current char's full 6 audio clips + next char's illustration & core audio
     var nextIdx = getNextIndex();
-    later(function () { preloadNext(nextIdx); }, 1500);
+    var nextItem = ITEMS[nextIdx];
+    AudioBank.prefetchChar(item, true);
+    if (nextItem) {
+      preloadImage(imgUrl(nextItem.code));
+      AudioBank.prefetchChar(nextItem, false);
+    }
 
-    /* === Natural 4-Phase Child-Centered Teaching Flow === */
-    /* Phase 1: Hear whole character naturally first */
-    playAudio("audio/" + code + "_c.mp3");
+    if (!playing) {
+      completeAllStrokes();
+      return;
+    }
 
-    /* Phase 2: 1st stroke-by-stroke pass -> hear 3 words in context */
-    later(function () {
-      if (token !== animToken) return;
-      runPass(currentAnimEls, 0, 560, 120, token, function () {
-        if (token !== animToken) return;
-        later(function () {
-          if (token !== animToken) return;
-          playAudio("audio/" + code + "_aa.mp3");
-        }, 260);
+    /* Phase 1: Hear whole character naturally first -> onended */
+    playClip(audioUrl(code, "c"), item.c_ms || 1200, token, function () {
+      if (token !== flowToken || !playing) return;
+      later(function () {
+        if (token !== flowToken || !playing) return;
 
-        /* Phase 3: Focus Pinyin bar + play authentic standard Pinyin blending + 2nd writing pass */
-        var wordsWait = Math.max(4200, (item.aa_ms || 4200) + 650);
-        later(function () {
-          if (token !== animToken) return;
-          elPinyinRow.className = "pinyin-row focus-spell";
-          playAudio("audio/" + code + "_ap.mp3");
-
+        /* Phase 2a: 1st stroke-by-stroke pass */
+        runPass(currentAnimEls, 1.0, 115, token, function () {
+          if (token !== flowToken || !playing) return;
           later(function () {
-            if (token !== animToken) return;
-            runPass(currentAnimEls, 0, 380, 90, token, function () {
-              if (token !== animToken) return;
-              elPinyinRow.className = "pinyin-row";
-              /* Phase 4: Gentle final char repeat -> transition to next */
+            if (token !== flowToken || !playing) return;
+
+            /* Phase 2b: Hear 3 words cleanly -> strictly chained onended */
+            playClip(audioUrl(code, "aa"), item.aa_ms || 4200, token, function () {
+              if (token !== flowToken || !playing) return;
               later(function () {
-                if (token !== animToken) return;
-                playAudio("audio/" + code + "_c.mp3");
-              }, 220);
-              later(function () {
-                if (token !== animToken || !playing) return;
-                renderChar(nextIdx);
-              }, 3000);
+                if (token !== flowToken || !playing) return;
+
+                /* Phase 3a: Highlight Pinyin bar + play authentic standard Pinyin blending -> onended */
+                elPinyinRow.className = "pinyin-row focus-spell";
+                playClip(audioUrl(code, "ap"), item.ap_ms || 2500, token, function () {
+                  if (token !== flowToken || !playing) return;
+                  later(function () {
+                    if (token !== flowToken || !playing) return;
+
+                    /* Phase 3b: Brisk 2nd writing pass */
+                    runPass(currentAnimEls, 0.72, 85, token, function () {
+                      if (token !== flowToken || !playing) return;
+                      elPinyinRow.className = "pinyin-row";
+                      later(function () {
+                        if (token !== flowToken || !playing) return;
+
+                        /* Phase 4: Gentle final character repeat -> onended -> pause -> next char */
+                        playClip(audioUrl(code, "c"), item.c_ms || 1200, token, function () {
+                          if (token !== flowToken || !playing) return;
+                          later(function () {
+                            if (token !== flowToken || !playing) return;
+                            renderChar(nextIdx);
+                          }, 1700);
+                        });
+                      }, 240);
+                    });
+                  }, 260);
+                });
+              }, 420);
             });
-          }, item.ap_ms || 2400);
-        }, wordsWait);
-      });
-    }, 1100);
+          }, 260);
+        });
+      }, 320);
+    });
+  }
+
+  /* ===== Zero-Race Manual Tap Player (coordinates cleanly with auto-loop) ===== */
+  function playManual(url, estMs, highlightMode, cardEl) {
+    var now = Date.now();
+    if (url === lastManualUrl && (now - lastManualAt) < 250) return;
+    lastManualUrl = url;
+    lastManualAt = now;
+
+    // Cancel any active auto timers/animation so auto-play never interrupts child's tap!
+    stopAudio();
+    clearTimers();
+    flowToken++;
+    var token = flowToken;
+    completeAllStrokes();
+    clearHighlights();
+
+    if (highlightMode === "pinyin") {
+      elPinyinRow.className = "pinyin-row focus-spell";
+    } else if (highlightMode === "word" && cardEl) {
+      cardEl.className += " is-playing";
+    }
+
+    playClip(url, estMs, token, function () {
+      if (token !== flowToken) return;
+      clearHighlights();
+      // Gently resume auto-advance to next char after 4s idle if auto-loop is enabled
+      if (playing) {
+        var nextIdx = getNextIndex();
+        later(function () {
+          if (token !== flowToken || !playing) return;
+          renderChar(nextIdx);
+        }, 4000);
+      }
+    });
   }
 
   function showControls() {
@@ -742,14 +1146,18 @@
   }
 
   function loadPart(partObj, startIdx, autoRender) {
-    ACTIVE_PART = partObj;
+    partReqToken++;
+    var reqId = partReqToken;
     if (PART_CACHE[partObj.id]) {
+      ACTIVE_PART = partObj;
       ITEMS = PART_CACHE[partObj.id];
       if (autoRender) renderChar(startIdx || 0);
       return;
     }
     loadJson(partObj.file, function (err, data) {
+      if (reqId !== partReqToken) return;
       if (err || !data || !data.length) return;
+      ACTIVE_PART = partObj;
       PART_CACHE[partObj.id] = data;
       ITEMS = data;
       if (autoRender) renderChar(startIdx || 0);
@@ -758,19 +1166,25 @@
 
   function openDrawer() {
     if (!MANIFEST) return;
-    // Render part switcher tabs
+    // Immediately pause active audio & animation while choosing
+    drawerWasPlaying = playing;
+    stopAudio();
+    clearTimers();
+    flowToken++;
+    completeAllStrokes();
+    clearHighlights();
+
     var th = "";
     for (var i = 0; i < MANIFEST.parts.length; i++) {
       var p = MANIFEST.parts[i];
       var cls = "ptab";
       if (ACTIVE_PART && p.id === ACTIVE_PART.id) cls += " active";
       if (!p.ready) cls += " disabled";
-      var label = p.title + " (" + p.sub + ")" + (p.ready ? "" : " · 绘图中");
+      var label = p.title + " (" + p.sub + ")" + (p.ready ? "" : " · 待验收开放");
       th += '<button class="' + cls + '" data-pid="' + p.id + '"' + (p.ready ? '' : ' disabled') + '>' + label + '</button>';
     }
     elPartTabs.innerHTML = th;
 
-    // Render character grid for active part
     var gh = "";
     for (var j = 0; j < ITEMS.length; j++) {
       var it = ITEMS[j];
@@ -785,42 +1199,61 @@
     elDrawerMask.className = "drawer-mask open";
   }
 
-  /* Event bindings */
+  function closeDrawer(resumeIfPlaying) {
+    elDrawerMask.className = "drawer-mask";
+    if (resumeIfPlaying && drawerWasPlaying && playing) {
+      renderChar(curIdx);
+    }
+  }
+
+  /* ===== Event Bindings ===== */
+  elUnlockBanner.addEventListener("click", function (e) {
+    e.stopPropagation();
+    unlockAudioSync();
+    if (ITEMS.length) renderChar(curIdx);
+  });
+
   elPinyinRow.addEventListener("click", function (e) {
     e.stopPropagation();
     if (!ITEMS.length) return;
-    elPinyinRow.className = "pinyin-row focus-spell";
-    playAudio("audio/" + ITEMS[curIdx].code + "_ap.mp3");
-    later(function () { elPinyinRow.className = "pinyin-row"; }, 2600);
+    var it = ITEMS[curIdx];
+    playManual(audioUrl(it.code, "ap"), it.ap_ms || 2500, "pinyin", null);
   });
+
   elGridWrap.addEventListener("click", function (e) {
     e.stopPropagation();
     if (!ITEMS.length) return;
-    playAudio("audio/" + ITEMS[curIdx].code + "_c.mp3");
+    var it = ITEMS[curIdx];
+    playManual(audioUrl(it.code, "c"), it.c_ms || 1200, "none", null);
     showControls();
   });
+
   elIllusWrap.addEventListener("click", function (e) {
     e.stopPropagation();
     if (!ITEMS.length) return;
-    playAudio("audio/" + ITEMS[curIdx].code + "_aa.mp3");
+    var it = ITEMS[curIdx];
+    playManual(audioUrl(it.code, "aa"), it.aa_ms || 4200, "none", null);
     showControls();
   });
+
   elWords.addEventListener("click", function (e) {
     var node = e.target;
     while (node && node !== elWords) {
       if (node.getAttribute && node.getAttribute("data-wi") !== null) {
         e.stopPropagation();
         var wi = parseInt(node.getAttribute("data-wi"), 10);
-        playAudio("audio/" + ITEMS[curIdx].code + "_w" + wi + ".mp3");
+        var it = ITEMS[curIdx];
+        playManual(audioUrl(it.code, "w" + wi), 1600, "word", node);
         return;
       }
       node = node.parentNode;
     }
   });
+
   document.getElementById("stage").addEventListener("click", showControls);
   elCorner.addEventListener("click", function (e) { e.stopPropagation(); openDrawer(); });
-  document.getElementById("drawer-close").addEventListener("click", function () { elDrawerMask.className = "drawer-mask"; });
-  elDrawerMask.addEventListener("click", function (e) { if (e.target === elDrawerMask) elDrawerMask.className = "drawer-mask"; });
+  document.getElementById("drawer-close").addEventListener("click", function () { closeDrawer(true); });
+  elDrawerMask.addEventListener("click", function (e) { if (e.target === elDrawerMask) closeDrawer(true); });
 
   elPartTabs.addEventListener("click", function (e) {
     var pid = e.target && e.target.getAttribute && e.target.getAttribute("data-pid");
@@ -828,8 +1261,10 @@
     for (var i = 0; i < MANIFEST.parts.length; i++) {
       var p = MANIFEST.parts[i];
       if (p.id === pid && p.ready) {
-        loadPart(p, 0, true);
         elDrawerMask.className = "drawer-mask";
+        playing = true;
+        document.getElementById("btn-play").textContent = "暂停";
+        loadPart(p, 0, true);
         return;
       }
     }
@@ -850,8 +1285,10 @@
 
   elStartBtn.addEventListener("click", function (e) {
     e.stopPropagation();
+    unlockAudioSync(); // Synchronous iOS 12 Safari audio unlock inside direct user gesture!
     elOverlay.style.display = "none";
     playing = true;
+    document.getElementById("btn-play").textContent = "暂停";
     renderChar(curIdx);
   });
 
@@ -862,19 +1299,31 @@
     e.stopPropagation(); showControls(); renderChar(getNextIndex());
   });
   document.getElementById("btn-replay").addEventListener("click", function (e) {
-    e.stopPropagation(); showControls(); renderChar(curIdx);
+    e.stopPropagation(); showControls();
+    playing = true;
+    document.getElementById("btn-play").textContent = "暂停";
+    renderChar(curIdx);
   });
   document.getElementById("btn-spell").addEventListener("click", function (e) {
     e.stopPropagation(); showControls();
     if (!ITEMS.length) return;
-    elPinyinRow.className = "pinyin-row focus-spell";
-    playAudio("audio/" + ITEMS[curIdx].code + "_ap.mp3");
+    var it = ITEMS[curIdx];
+    playManual(audioUrl(it.code, "ap"), it.ap_ms || 2500, "pinyin", null);
   });
   document.getElementById("btn-play").addEventListener("click", function (e) {
     e.stopPropagation(); showControls();
     playing = !playing;
     this.textContent = playing ? "暂停" : "继续";
-    if (playing) renderChar(curIdx);
+    if (!playing) {
+      // TRUE immediate pause: stops audio, timers, and stroke animation instantly
+      stopAudio();
+      clearTimers();
+      flowToken++;
+      completeAllStrokes();
+      clearHighlights();
+    } else {
+      renderChar(curIdx);
+    }
   });
   document.getElementById("btn-mode").addEventListener("click", function (e) {
     e.stopPropagation(); showControls();
@@ -885,20 +1334,25 @@
     e.stopPropagation(); showControls();
     soundOn = !soundOn;
     this.textContent = soundOn ? "声音：开" : "声音：关";
-    if (!soundOn) { try { audioEl.pause(); } catch (err) {} }
+    if (!soundOn) {
+      stopAudio();
+      if (playing && ITEMS.length) renderChar(curIdx);
+    }
   });
   document.getElementById("btn-list").addEventListener("click", function (e) {
     e.stopPropagation(); openDrawer();
   });
 
-  /* Bootstrap: load data/manifest.json -> load active part */
+  /* ===== Bootstrap: load manifest -> load active part -> pre-buffer initial char ===== */
   fitLayout();
   loadJson("data/manifest.json", function (err, man) {
     if (err || !man || !man.parts || !man.parts.length) {
-      elStartSub.innerHTML = "字库加载失败，请刷新页面重试。";
+      elStartSub.innerHTML = "字库加载失败，请检查网络后刷新页面重试。";
       return;
     }
     MANIFEST = man;
+    if (man.version) DATA_VER = String(man.version).replace(/[^a-zA-Z0-9_.-]/g, "");
+
     var savedPartId = null;
     var savedIdx = 0;
     try {
@@ -915,8 +1369,13 @@
         break;
       }
     }
-    if (qsIdx !== null && qsIdx >= 0) curIdx = qsIdx;
-    else curIdx = savedIdx;
+    if (qsIdx !== null && qsIdx >= 0) {
+      curIdx = qsIdx;
+    } else if (savedPartId && chosen.id === savedPartId) {
+      curIdx = savedIdx;
+    } else {
+      curIdx = 0;
+    }
 
     var readyCount = 0;
     for (var r = 0; r < man.parts.length; r++) {
@@ -925,13 +1384,23 @@
 
     loadJson(chosen.file, function (e2, data) {
       if (e2 || !data || !data.length) {
-        elStartSub.innerHTML = "分辑数据加载失败，请刷新重试。";
+        elStartSub.innerHTML = "分辑数据加载失败，请刷新页面重试。";
         return;
       }
       ACTIVE_PART = chosen;
       PART_CACHE[chosen.id] = data;
       ITEMS = data;
       if (curIdx >= ITEMS.length) curIdx = 0;
+
+      // Immediately pre-buffer initial character's image & all 6 audio clips while overlay is visible!
+      var firstItem = ITEMS[curIdx];
+      preloadImage(imgUrl(firstItem.code));
+      AudioBank.prefetchChar(firstItem, true);
+      if (ITEMS.length > 1) {
+        var secondItem = ITEMS[(curIdx + 1) % ITEMS.length];
+        preloadImage(imgUrl(secondItem.code));
+        AudioBank.prefetchChar(secondItem, false);
+      }
 
       elStartSub.innerHTML = "已就绪 " + readyCount + " 字（" + chosen.title + " · " + chosen.sub + "）<br>"
         + "大字楷体笔顺 · 水彩绘本插画 · 晓晓播音 + 正规拼音拼读";
