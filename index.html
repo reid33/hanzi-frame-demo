@@ -102,11 +102,25 @@
     cursor: pointer;
     -webkit-flex-shrink: 0; flex-shrink: 0;
   }
-  .card-illus { margin-left: 28px; }
+  /* Frameless watercolor floating seamlessly on warm paper via mix-blend-mode: multiply (iOS 8+ safe) */
+  .illus-free {
+    margin-left: 20px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: center; justify-content: center;
+    cursor: pointer;
+    -webkit-flex-shrink: 0; flex-shrink: 0;
+  }
   #hero-svg { width: 100%; height: 100%; display: block; }
   #illus-img {
-    width: 92%; height: 92%;
-    object-fit: contain; display: block; border-radius: 16px;
+    width: 100%; height: 100%;
+    object-fit: contain; display: block;
+    mix-blend-mode: multiply;
+    -webkit-mix-blend-mode: multiply;
   }
 
   /* WORDS ROW: 1 clean horizontal row at bottom, generous size, never overlaps hero cards */
@@ -192,7 +206,7 @@
   }
   @media (orientation: portrait) {
     .hero-area { -webkit-flex-direction: column; flex-direction: column; }
-    .card-illus { margin-left: 0; margin-top: 14px; }
+    .illus-free { margin-left: 0; margin-top: 10px; }
   }
 </style>
 </head>
@@ -212,7 +226,7 @@
     <div class="card-box" id="grid-wrap" title="点击听汉字读音">
       <svg id="hero-svg" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
-    <div class="card-box card-illus" id="illus-wrap" title="点击听组词">
+    <div class="illus-free" id="illus-wrap" title="点击听组词">
       <img id="illus-img" alt="">
     </div>
   </div>
@@ -277,7 +291,7 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
   var audioEl = document.createElement("audio");
   audioEl.setAttribute("playsinline", "true");
 
-  /* Dynamic zero-overlap layout: Dominant GIANT character (~62%) + smaller supporting picture (~38%) */
+  /* Dynamic zero-overlap layout: Dominant GIANT character + larger frameless watercolor blended onto canvas */
   function fitLayout() {
     var aw = elHeroArea.clientWidth;
     var ah = elHeroArea.clientHeight;
@@ -285,16 +299,16 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
     var isPortrait = window.innerHeight > window.innerWidth;
     var charSize, imgSize;
     if (isPortrait) {
-      charSize = Math.floor(Math.min(aw - 12, (ah - 20) * 0.64));
-      imgSize = Math.floor(Math.min(charSize * 0.68, ah - charSize - 20));
+      charSize = Math.floor(Math.min(aw - 12, (ah - 16) * 0.62));
+      imgSize = Math.floor(Math.min(charSize * 0.74, ah - charSize - 16));
     } else {
-      // Character gets maximum possible height & ~60% width; picture is ~64% of character size
-      var maxCharByW = Math.floor((aw - 34) / 1.64);
+      // Character stays dominant (~57% width, max height); frameless watercolor ~74% of char size!
+      var maxCharByW = Math.floor((aw - 24) / 1.74);
       charSize = Math.floor(Math.min(ah - 6, maxCharByW));
-      imgSize = Math.floor(charSize * 0.64);
+      imgSize = Math.floor(charSize * 0.74);
     }
     charSize = Math.max(180, charSize);
-    imgSize = Math.max(120, imgSize);
+    imgSize = Math.max(130, imgSize);
     elGridWrap.style.width = charSize + "px";
     elGridWrap.style.height = charSize + "px";
     elIllusWrap.style.width = imgSize + "px";
