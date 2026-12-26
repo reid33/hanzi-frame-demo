@@ -102,24 +102,24 @@
     cursor: pointer;
     -webkit-flex-shrink: 0; flex-shrink: 0;
   }
-  .card-illus { margin-left: 26px; }
+  .card-illus { margin-left: 28px; }
   #hero-svg { width: 100%; height: 100%; display: block; }
   #illus-img {
     width: 92%; height: 92%;
     object-fit: contain; display: block; border-radius: 16px;
   }
 
-  /* WORDS ROW: 1 clean horizontal row, never overlaps hero cards */
+  /* WORDS ROW: 1 clean horizontal row at bottom, generous size, never overlaps hero cards */
   .words-row {
-    height: 86px; -webkit-flex-shrink: 0; flex-shrink: 0;
-    margin-top: 10px;
+    height: 92px; -webkit-flex-shrink: 0; flex-shrink: 0;
+    margin-top: 12px;
     display: -webkit-flex; display: flex;
     -webkit-align-items: stretch; align-items: stretch;
     -webkit-justify-content: space-between; justify-content: space-between;
   }
   .word-card {
     -webkit-flex: 1; flex: 1; min-width: 0;
-    background: #FFFEFA; border: 1.5px solid #E5DAC8; border-radius: 15px;
+    background: #FFFEFA; border: 1.5px solid #E5DAC8; border-radius: 16px;
     box-shadow: 0 3px 10px rgba(100, 82, 54, 0.04);
     margin: 0 6px; padding: 6px 10px;
     display: -webkit-flex; display: flex;
@@ -133,40 +133,14 @@
   .word-card:last-child { margin-right: 0; }
   .word-card.w-wide { -webkit-flex: 1.28; flex: 1.28; }
   .word-card.speaking, .word-card:active { background: #FFF4EC; border-color: #D14334; }
-  .word-py { font-size: 14px; color: #8A8174; line-height: 1.15; margin-bottom: 2px; white-space: nowrap; }
+  .word-py { font-size: 15px; color: #8A8174; line-height: 1.15; margin-bottom: 3px; white-space: nowrap; }
   .word-txt {
-    font-size: 35px; line-height: 1.1; letter-spacing: 4px;
+    font-size: 38px; line-height: 1.1; letter-spacing: 4px;
     font-family: "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", serif;
     color: #1E2228; white-space: nowrap;
   }
-  .word-txt.len4 { font-size: 31px; letter-spacing: 2px; }
+  .word-txt.len4 { font-size: 34px; letter-spacing: 2px; }
   .hl { color: #D14334; font-weight: 700; }
-
-  /* BOTTOM STROKE-ORDER STRIP */
-  .strip-bar {
-    height: 76px; -webkit-flex-shrink: 0; flex-shrink: 0;
-    margin-top: 8px;
-    background: #FFFEFA; border: 1.5px solid #E8DECE; border-radius: 14px;
-    padding: 5px 10px;
-    display: -webkit-flex; display: flex;
-    -webkit-align-items: center; align-items: center;
-    -webkit-justify-content: center; justify-content: center;
-    overflow: hidden;
-  }
-  .mini-step {
-    display: -webkit-flex; display: flex;
-    -webkit-flex-direction: column; flex-direction: column;
-    -webkit-align-items: center; align-items: center;
-    margin: 0 3px; cursor: pointer;
-  }
-  .mini-box {
-    width: 46px; height: 46px;
-    background: #FDFBF7; border: 1px solid #E2D8C8; border-radius: 5px;
-    overflow: hidden;
-  }
-  .mini-step.active .mini-box { background: #FFF1EE; border: 2px solid #D14334; }
-  .mini-num { font-size: 11px; font-weight: 700; color: #9A9182; margin-top: 2px; line-height: 1; }
-  .mini-step.active .mini-num { color: #D14334; }
 
   /* Floating Controls */
   .controls {
@@ -209,13 +183,12 @@
   }
 
   @media (max-height: 660px) {
-    .top-pinyin-wrap { height: 50px; }
-    .pinyin { font-size: 38px; }
-    .py-spell { font-size: 22px; padding: 2px 10px; }
-    .words-row { height: 72px; margin-top: 8px; }
-    .word-txt { font-size: 28px; }
-    .word-txt.len4 { font-size: 24px; }
-    .strip-bar { height: 64px; margin-top: 6px; }
+    .top-pinyin-wrap { height: 52px; }
+    .pinyin { font-size: 40px; }
+    .py-spell { font-size: 23px; padding: 2px 10px; }
+    .words-row { height: 78px; margin-top: 10px; }
+    .word-txt { font-size: 31px; }
+    .word-txt.len4 { font-size: 27px; }
   }
   @media (orientation: portrait) {
     .hero-area { -webkit-flex-direction: column; flex-direction: column; }
@@ -245,7 +218,6 @@
   </div>
 
   <div class="words-row" id="words-row"></div>
-  <div class="strip-bar" id="strip-bar"></div>
 </div>
 
 <div class="controls hidden" id="controls">
@@ -299,30 +271,34 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
   var elHeroSvg = document.getElementById("hero-svg");
   var elIllus = document.getElementById("illus-img");
   var elWords = document.getElementById("words-row");
-  var elStrip = document.getElementById("strip-bar");
   var elControls = document.getElementById("controls");
   var elOverlay = document.getElementById("overlay");
 
   var audioEl = document.createElement("audio");
   audioEl.setAttribute("playsinline", "true");
 
-  /* Dynamic zero-overlap layout calculator (works on iPad mini 2, 150% Windows laptops, portrait) */
+  /* Dynamic zero-overlap layout: Dominant GIANT character (~62%) + smaller supporting picture (~38%) */
   function fitLayout() {
     var aw = elHeroArea.clientWidth;
     var ah = elHeroArea.clientHeight;
     if (aw <= 0 || ah <= 0) return;
     var isPortrait = window.innerHeight > window.innerWidth;
-    var size;
+    var charSize, imgSize;
     if (isPortrait) {
-      size = Math.floor(Math.min(aw - 8, (ah - 20) / 2));
+      charSize = Math.floor(Math.min(aw - 12, (ah - 20) * 0.64));
+      imgSize = Math.floor(Math.min(charSize * 0.68, ah - charSize - 20));
     } else {
-      size = Math.floor(Math.min(ah - 8, (aw - 32) / 2));
+      // Character gets maximum possible height & ~60% width; picture is ~64% of character size
+      var maxCharByW = Math.floor((aw - 34) / 1.64);
+      charSize = Math.floor(Math.min(ah - 6, maxCharByW));
+      imgSize = Math.floor(charSize * 0.64);
     }
-    size = Math.max(160, size);
-    elGridWrap.style.width = size + "px";
-    elGridWrap.style.height = size + "px";
-    elIllusWrap.style.width = size + "px";
-    elIllusWrap.style.height = size + "px";
+    charSize = Math.max(180, charSize);
+    imgSize = Math.max(120, imgSize);
+    elGridWrap.style.width = charSize + "px";
+    elGridWrap.style.height = charSize + "px";
+    elIllusWrap.style.width = imgSize + "px";
+    elIllusWrap.style.height = imgSize + "px";
   }
   window.addEventListener("resize", fitLayout);
   window.addEventListener("orientationchange", function () { setTimeout(fitLayout, 120); });
@@ -416,7 +392,7 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
     elHeroSvg.appendChild(defs);
 
     var g = document.createElementNS(ns, "g");
-    g.setAttribute("transform", "translate(52, 52) scale(0.90) scale(1, -1) translate(0, -900)");
+    g.setAttribute("transform", "translate(40, 40) scale(0.92) scale(1, -1) translate(0, -900)");
     elHeroSvg.appendChild(g);
 
     var strokes = item.s;
@@ -510,11 +486,9 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
     function nextStroke(k) {
       if (token !== animToken) return;
       if (k >= n) {
-        setActiveMini(-1);
         if (doneCb) doneCb();
         return;
       }
-      setActiveMini(k);
       var obj = animEls[k];
       obj.mp.setAttribute("opacity", "1");
       obj.mp.setAttribute("stroke-dashoffset", String(obj.len));
@@ -572,7 +546,6 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
     }
     elWords.innerHTML = wHtml;
 
-    buildStrip(item);
     currentAnimEls = buildHero(item);
     fitLayout();
 
@@ -646,22 +619,6 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
         e.stopPropagation();
         var wi = parseInt(node.getAttribute("data-wi"), 10);
         playAudio(HANZI_DATA[curIdx].aw[wi]);
-        return;
-      }
-      node = node.parentNode;
-    }
-  });
-  elStrip.addEventListener("click", function (e) {
-    var node = e.target;
-    while (node && node !== elStrip) {
-      if (node.getAttribute && node.getAttribute("data-st") !== null) {
-        e.stopPropagation();
-        var st = parseInt(node.getAttribute("data-st"), 10);
-        clearTimers();
-        animToken++;
-        runPass(currentAnimEls, st, 520, 110, animToken, function () {
-          if (playing) later(function () { if (playing) renderChar(curIdx + 1); }, 3200);
-        });
         return;
       }
       node = node.parentNode;
