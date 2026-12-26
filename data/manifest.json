@@ -1,0 +1,36 @@
+{
+  "version": "2026.12.27",
+  "total": 300,
+  "parts": [
+    {
+      "id": "p1",
+      "title": "第 1 辑",
+      "sub": "1 – 100 字",
+      "start": 1,
+      "end": 100,
+      "count": 100,
+      "file": "data/part01.json",
+      "ready": true
+    },
+    {
+      "id": "p2",
+      "title": "第 2 辑",
+      "sub": "101 – 200 字",
+      "start": 101,
+      "end": 200,
+      "count": 100,
+      "file": "data/part02.json",
+      "ready": false
+    },
+    {
+      "id": "p3",
+      "title": "第 3 辑",
+      "sub": "201 – 300 字",
+      "start": 201,
+      "end": 300,
+      "count": 100,
+      "file": "data/part03.json",
+      "ready": false
+    }
+  ]
+}

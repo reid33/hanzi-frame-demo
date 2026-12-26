@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="识字画框">
-<title>每日识字画框 · 绘本播音示范版</title>
+<title>每日识字画框 · 绘本播音版</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
   html, body {
@@ -27,15 +27,17 @@
     overflow: hidden;
   }
 
+  /* Quiet corner progress & part selector trigger */
   .corner-idx {
     position: absolute; top: 12px; right: 16px; z-index: 10;
-    padding: 4px 11px; border-radius: 14px;
-    font-size: 13px; font-weight: 600; color: #9E9586;
-    background: rgba(255, 254, 250, 0.88); border: 1px solid #EAE0CF;
+    padding: 5px 13px; border-radius: 14px;
+    font-size: 13px; font-weight: 600; color: #8C8375;
+    background: rgba(255, 254, 250, 0.90); border: 1px solid #E6DCCB;
     cursor: pointer;
   }
+  .corner-idx:active { background: #EFE7D8; color: #1E2228; }
 
-  /* Top Pinyin Bar (centered cleanly above the hero diptych, never collides) */
+  /* Top Pinyin Bar */
   .top-pinyin-wrap {
     height: 62px; -webkit-flex-shrink: 0; flex-shrink: 0;
     display: -webkit-flex; display: flex;
@@ -58,14 +60,14 @@
   .py-spell-wrap {
     display: -webkit-inline-flex; display: inline-flex;
     -webkit-align-items: center; align-items: center;
-    opacity: 0.72;
+    opacity: 0.78;
     transition: opacity 0.3s ease;
   }
   .pinyin-row.focus-spell .py-spell-wrap { opacity: 1; }
   .py-spell {
     display: -webkit-inline-flex; display: inline-flex;
     -webkit-align-items: center; align-items: center;
-    font-size: 27px; font-weight: 700; margin-right: 10px;
+    font-size: 26px; font-weight: 700; margin-right: 10px;
     background: #FFFEFA; border: 1.5px solid #E5DAC8;
     padding: 3px 13px; border-radius: 13px;
   }
@@ -73,7 +75,7 @@
   .py-med { color: #24887A; }
   .py-fin { color: #C84334; }
   .py-dot { color: #BFB4A3; margin: 0 5px; font-size: 20px; }
-  .py-arrow { color: #9E9484; font-size: 24px; margin-right: 10px; font-weight: 600; }
+  .py-arrow { color: #9E9484; font-size: 23px; margin-right: 10px; font-weight: 600; }
   .py-zt {
     font-size: 15px; font-weight: 700; color: #2D7A57;
     background: #E8F5EE; border: 1px solid #C2E2D0;
@@ -83,8 +85,15 @@
     font-size: 48px; font-weight: 700; line-height: 1.05;
     color: #1E2228; letter-spacing: 2px;
   }
+  .pinyin.poly { font-size: 40px; letter-spacing: 1px; }
+  .poly-tag {
+    display: none; margin-left: 10px; padding: 3px 10px;
+    border-radius: 11px; font-size: 14px; font-weight: 700;
+    color: #B94A22; background: #FDECE4; border: 1px solid #F2C6B4;
+  }
+  .poly-tag.show { display: inline-block; }
 
-  /* HERO STAGE: Dynamically sized matched pair — ZERO overlap at ANY viewport height! */
+  /* HERO STAGE: Dominant GIANT character + Frameless seamlessly blended watercolor */
   .hero-area {
     -webkit-flex: 1; flex: 1; min-height: 0;
     display: -webkit-flex; display: flex;
@@ -102,7 +111,6 @@
     cursor: pointer;
     -webkit-flex-shrink: 0; flex-shrink: 0;
   }
-  /* Frameless watercolor floating seamlessly on warm paper via mix-blend-mode: multiply (iOS 8+ safe) */
   .illus-free {
     margin-left: 20px;
     background: transparent;
@@ -140,12 +148,19 @@
     -webkit-align-items: center; align-items: center;
     -webkit-justify-content: center; justify-content: center;
     cursor: pointer;
+    position: relative;
     transition: background-color 0.25s ease, border-color 0.25s ease;
   }
   .word-card:first-child { margin-left: 0; }
   .word-card:last-child { margin-right: 0; }
   .word-card.w-wide { -webkit-flex: 1.38; flex: 1.38; }
-  .word-card.speaking, .word-card:active { background: #FFF4EC; border-color: #D14334; }
+  .word-card.w-alt { background: #FFFBF6; border-color: #ECCBB8; }
+  .word-card:active { background: #FFF4EC; border-color: #D14334; }
+  .alt-badge {
+    position: absolute; top: 5px; right: 10px;
+    font-size: 13px; font-weight: 700; color: #B94A22;
+    background: #FDECE4; padding: 1px 7px; border-radius: 8px;
+  }
   .word-txt {
     font-size: 54px; line-height: 1; letter-spacing: 6px;
     font-family: "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", serif;
@@ -154,7 +169,7 @@
   .word-txt.len4 { font-size: 46px; letter-spacing: 3px; }
   .hl { color: #D14334; font-weight: 700; }
 
-  /* Floating Controls */
+  /* Floating Controls (auto-hide) */
   .controls {
     position: fixed; left: 50%; bottom: 14px;
     -webkit-transform: translateX(-50%); transform: translateX(-50%);
@@ -169,8 +184,65 @@
   .cbtn {
     background: rgba(255, 255, 255, 0.14); color: #FFF;
     border: 0; border-radius: 16px; padding: 6px 12px;
-    font-size: 14px; font-weight: 600; margin: 0 4px; cursor: pointer;
+    font-size: 14px; font-weight: 600; margin: 0 3px; cursor: pointer;
   }
+  .cbtn:active { background: rgba(255, 255, 255, 0.32); }
+
+  /* Part Switcher & Character Jump Drawer */
+  .drawer-mask {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(30, 34, 40, 0.52); z-index: 80;
+    display: none; -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: center; justify-content: center;
+    padding: 20px;
+  }
+  .drawer-mask.open { display: -webkit-flex; display: flex; }
+  .drawer {
+    background: #FAF6EE; border-radius: 20px; width: 100%; max-width: 820px; max-height: 86%;
+    display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+    overflow: hidden; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+  }
+  .drawer-head {
+    padding: 14px 18px 10px 18px; border-bottom: 1px solid #E6DCCB;
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: space-between; justify-content: space-between;
+  }
+  .drawer-title { font-size: 17px; font-weight: 700; }
+  .drawer-close {
+    background: #EAE0CF; border: 0; border-radius: 14px;
+    padding: 6px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .part-tabs {
+    padding: 10px 16px; border-bottom: 1px solid #ECE3D3;
+    display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    background: #F5EFE4;
+  }
+  .ptab {
+    background: #FFFEFA; color: #5C554B; border: 1.5px solid #E0D6C6;
+    border-radius: 14px; padding: 6px 14px; margin: 3px 6px 3px 0;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .ptab.active { background: #D14334; color: #FFF; border-color: #D14334; }
+  .ptab.disabled { opacity: 0.55; cursor: default; }
+  .drawer-grid {
+    padding: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  }
+  .pick-cell {
+    width: 62px; height: 62px; margin: 4px;
+    background: #FFFEFA; border: 1px solid #E5DAC8; border-radius: 12px;
+    display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+    -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+    cursor: pointer; position: relative;
+  }
+  .pick-cell.cur { background: #FFF1EE; border: 2px solid #D14334; }
+  .pick-dot {
+    position: absolute; top: 4px; right: 5px;
+    width: 6px; height: 6px; border-radius: 3px; background: #D14334;
+  }
+  .pick-ch { font-size: 26px; font-family: "Kaiti SC", "STKaiti", "KaiTi", serif; line-height: 1.1; }
+  .pick-id { font-size: 10px; color: #9A9182; margin-top: 2px; }
 
   /* Start Overlay */
   .overlay {
@@ -184,20 +256,22 @@
   .start-box {
     background: #FFFEFA; border: 2px solid #E8DECE; border-radius: 24px;
     box-shadow: 0 12px 32px rgba(90, 72, 42, 0.09);
-    padding: 32px 40px; text-align: center; max-width: 480px;
+    padding: 32px 42px; text-align: center; max-width: 500px;
   }
   .start-title { font-size: 28px; font-weight: 700; margin: 0 0 10px 0; }
-  .start-sub { font-size: 15px; color: #7C7366; line-height: 1.7; margin: 0 0 22px 0; }
+  .start-sub { font-size: 15px; color: #7C7366; line-height: 1.75; margin: 0 0 22px 0; }
   .start-btn {
     background: #D14334; color: #FFF; border: 0; border-radius: 24px;
-    padding: 13px 40px; font-size: 19px; font-weight: 700; cursor: pointer;
+    padding: 13px 44px; font-size: 19px; font-weight: 700; cursor: pointer;
     box-shadow: 0 5px 14px rgba(209, 67, 52, 0.28);
   }
+  .start-btn:disabled { opacity: 0.5; cursor: wait; }
 
   @media (max-height: 660px) {
     .top-pinyin-wrap { height: 50px; }
     .pinyin { font-size: 40px; }
-    .py-spell { font-size: 23px; padding: 2px 10px; }
+    .pinyin.poly { font-size: 34px; }
+    .py-spell { font-size: 22px; padding: 2px 10px; }
     .words-row { height: 74px; margin-top: 8px; }
     .word-txt { font-size: 44px; letter-spacing: 4px; }
     .word-txt.len4 { font-size: 38px; letter-spacing: 2px; }
@@ -205,18 +279,21 @@
   @media (orientation: portrait) {
     .hero-area { -webkit-flex-direction: column; flex-direction: column; }
     .illus-free { margin-left: 0; margin-top: 10px; }
+    .word-txt { font-size: 44px; letter-spacing: 3px; }
+    .word-txt.len4 { font-size: 34px; letter-spacing: 1px; }
   }
 </style>
 </head>
 <body>
 
 <div class="frame" id="stage">
-  <div class="corner-idx" id="corner-idx">001 / 4</div>
+  <div class="corner-idx" id="corner-idx" title="切换分辑 / 选字">第1辑 · 001 / 100</div>
 
-  <div class="top-pinyin-wrap" id="top-pinyin-wrap">
+  <div class="top-pinyin-wrap">
     <div class="pinyin-row" id="pinyin-row" title="点击听正规拼音拼读">
       <span class="py-spell-wrap" id="pinyin-formula"></span>
-      <span class="pinyin" id="pinyin">huā</span>
+      <span class="pinyin" id="pinyin">tiān</span>
+      <span class="poly-tag" id="poly-tag">多音</span>
     </div>
   </div>
 
@@ -238,35 +315,57 @@
   <button class="cbtn" id="btn-next">下一字</button>
   <button class="cbtn" id="btn-replay">重写</button>
   <button class="cbtn" id="btn-spell">听拼读</button>
+  <button class="cbtn" id="btn-mode">顺序</button>
   <button class="cbtn" id="btn-sound">声音：开</button>
+  <button class="cbtn" id="btn-list">选辑/选字</button>
+</div>
+
+<div class="drawer-mask" id="drawer-mask">
+  <div class="drawer">
+    <div class="drawer-head">
+      <div class="drawer-title" id="drawer-title">切换分辑或点选汉字（红点为多音字）</div>
+      <button class="drawer-close" id="drawer-close">关闭</button>
+    </div>
+    <div class="part-tabs" id="part-tabs"></div>
+    <div class="drawer-grid" id="drawer-grid"></div>
+  </div>
 </div>
 
 <div class="overlay" id="overlay">
   <div class="start-box">
-    <div class="start-title">每日识字画框 · 示范版</div>
-    <div class="start-sub">
-      先整体听字看图 → 逐笔写字与听组词 → 第二遍正规拼音拼读巩固<br>
-      「晓晓」播音女声 + 标准普通话声韵母拼读 + 暖水彩绘本插画
+    <div class="start-title">每日识字画框</div>
+    <div class="start-sub" id="start-sub">
+      正在加载字库…<br>
+      大字楷体笔顺 · 水彩绘本插画 · 晓晓播音 + 正规拼音拼读
     </div>
-    <button class="start-btn" id="btn-start">开始轮播</button>
+    <button class="start-btn" id="btn-start" disabled>加载中…</button>
   </div>
 </div>
 
 <script>
-var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts":["h","u","ā"],"label":"三拼"},"w":[["花朵","huā duǒ"],["开花","kāi huā"],["鸟语花香","niǎo yǔ huā xiāng"]],"s":["M 628 661 Q 842 661 852 668 Q 853 669 855 671 Q 861 683 844 697 Q 786 742 719 724 Q 686 718 647 711 L 588 701 Q 509 695 413 678 L 364 672 Q 270 663 169 651 Q 147 650 163 631 Q 178 616 196 611 Q 218 605 235 609 Q 299 627 372 637 L 416 643 Q 455 653 577 659 L 628 661 Z","M 413 678 Q 409 718 408 750 Q 409 771 389 777 Q 344 795 325 789 Q 306 780 322 760 Q 353 720 364 672 L 372 637 Q 384 568 399 552 Q 412 542 417 553 Q 420 565 416 643 L 413 678 Z","M 647 711 Q 657 741 679 781 Q 695 797 683 808 Q 670 826 633 844 Q 615 854 596 844 Q 586 837 594 825 Q 606 792 588 701 L 577 659 Q 550 554 550 544 Q 551 528 568 541 Q 587 557 628 661 L 647 711 Z","M 323 338 Q 398 425 417 438 Q 427 448 425 461 Q 422 474 398 501 Q 374 523 356 525 Q 337 526 342 504 Q 351 474 337 453 Q 294 378 235 313 Q 178 249 103 181 Q 91 172 89 167 Q 83 157 98 157 Q 143 157 296 309 L 323 338 Z","M 296 309 Q 326 243 290 83 Q 278 34 313 -7 L 314 -9 Q 330 -24 342 1 Q 355 40 355 83 Q 358 230 363 263 Q 370 288 361 298 Q 333 331 323 338 C 300 358 285 337 296 309 Z","M 572 247 Q 728 350 819 396 Q 841 399 838 413 Q 834 432 814 458 Q 795 483 767 489 Q 749 490 747 468 Q 748 452 734 433 Q 670 372 575 293 L 527 255 Q 472 213 409 164 Q 402 157 406 147 Q 416 143 425 148 Q 477 185 527 217 L 572 247 Z","M 939 93 Q 924 121 905 211 Q 905 229 897 234 Q 890 238 886 218 Q 856 122 836 93 Q 824 77 788 67 Q 704 46 630 76 Q 602 89 593 108 Q 572 151 572 247 L 575 293 Q 579 369 593 456 Q 599 477 585 487 Q 570 502 544 511 Q 531 515 521 510 Q 514 506 519 486 Q 535 443 532 401 Q 528 319 527 255 L 527 217 Q 528 126 540 86 Q 546 61 569 38 Q 654 -29 817 -2 Q 833 2 850 6 Q 892 19 932 48 Q 953 64 939 93 Z"],"m":[[[166,641],[218,632],[485,672],[747,696],[810,690],[848,675]],[[331,774],[373,746],[408,557]],[[602,834],[619,824],[640,792],[603,658],[559,543]],[[354,511],[368,495],[382,460],[339,399],[221,264],[154,204],[97,165]],[[322,330],[325,302],[336,281],[332,160],[320,59],[325,-2]],[[766,470],[782,427],[765,410],[412,153]],[[529,501],[553,476],[561,453],[549,249],[555,141],[574,81],[603,53],[647,35],[716,24],[802,32],[855,52],[888,80],[896,227]]],"ap_ms":2281,"img":"img/01.jpg?v=3","ac":"audio/01_c.mp3","aa":"audio/01_aa.mp3","ap":"audio/01_ap.mp3","aw":["audio/01_w0.mp3","audio/01_w1.mp3","audio/01_w2.mp3"]},{"c":"读","p":"dú","sp":{"syl":"dú","type":"two","parts":["d","ú"],"label":"两拼"},"w":[["读书","dú shū"],["朗读","lǎng dú"],["朗朗读书","lǎng lǎng dú shū"]],"s":["M 282 735 Q 313 708 345 676 Q 360 660 378 661 Q 391 662 396 677 Q 402 693 392 728 Q 386 750 351 767 Q 267 800 252 791 Q 246 787 248 772 Q 252 759 282 735 Z","M 153 493 Q 104 477 78 475 Q 63 476 61 468 Q 57 461 68 452 Q 107 428 139 442 Q 229 491 241 482 Q 248 476 242 371 Q 239 259 207 155 Q 192 124 234 76 Q 244 64 254 71 Q 261 78 273 101 Q 307 152 381 239 Q 393 251 390 258 Q 389 265 378 256 Q 341 231 305 200 Q 268 167 273 215 Q 273 281 298 442 Q 302 466 323 489 Q 336 499 326 511 Q 316 527 278 544 Q 266 550 249 539 Q 188 505 153 493 Z","M 607 691 Q 555 681 497 676 Q 463 670 487 654 Q 521 633 593 646 Q 599 647 609 648 L 656 657 Q 699 667 746 675 Q 785 684 791 689 Q 800 696 795 704 Q 788 716 760 723 Q 727 729 660 704 L 607 691 Z","M 660 704 Q 661 713 662 720 Q 665 739 668 753 Q 672 763 674 773 Q 677 782 659 795 Q 628 811 607 815 Q 594 819 586 811 Q 579 804 587 791 Q 602 769 607 691 L 609 648 Q 610 603 610 554 C 610 524 646 531 648 561 Q 652 610 656 657 L 660 704 Z","M 610 554 Q 561 547 508 535 Q 468 526 426 521 Q 396 517 416 502 Q 447 477 478 487 Q 587 529 737 547 Q 767 551 777 550 Q 796 541 794 533 Q 782 493 768 450 L 769 449 Q 776 445 790 457 Q 838 493 878 505 Q 911 518 909 525 Q 908 535 841 581 Q 819 596 739 578 Q 670 569 648 561 L 610 554 Z","M 480 412 Q 519 364 539 365 Q 551 364 556 380 Q 557 392 548 409 Q 530 430 483 436 Q 474 437 474 427 Q 473 420 480 412 Z","M 455 328 Q 497 274 519 273 Q 531 272 537 288 Q 538 300 529 317 Q 522 330 502 337 Q 471 350 459 352 Q 450 353 450 343 Q 449 336 455 328 Z","M 638 211 Q 689 224 853 246 Q 863 245 873 258 Q 874 270 851 280 Q 821 301 732 275 Q 698 268 663 257 Q 656 256 649 253 L 599 243 L 412 217 Q 384 213 406 196 Q 418 186 432 178 Q 445 171 467 177 Q 521 190 588 202 L 638 211 Z","M 649 253 Q 656 299 664 370 Q 665 395 676 425 Q 682 435 673 443 Q 625 486 589 476 Q 570 469 585 453 Q 609 426 610 377 Q 610 293 599 243 L 588 202 Q 552 121 463 63 Q 432 47 389 25 Q 377 21 374 17 Q 370 13 384 9 Q 445 5 559 78 Q 578 94 593 112 Q 636 172 638 211 L 649 253 Z","M 694 141 Q 746 95 808 26 Q 824 7 840 2 Q 850 1 857 11 Q 870 24 856 69 Q 846 109 771 143 Q 722 164 694 172 Q 685 178 683 165 Q 683 152 694 141 Z"],"m":[[[257,783],[350,724],[376,681]],[[71,464],[108,458],[142,465],[234,507],[270,507],[278,497],[245,185],[255,152],[289,163],[384,254]],[[490,666],[546,660],[629,673],[723,697],[783,699]],[[597,802],[634,767],[630,583],[615,562]],[[419,512],[467,505],[666,552],[753,567],[791,567],[821,554],[836,534],[773,454]],[[485,425],[522,401],[539,382]],[[461,341],[499,314],[519,291]],[[407,207],[454,199],[616,226],[785,263],[823,266],[862,260]],[[590,464],[633,435],[639,411],[629,274],[604,177],[579,134],[521,78],[460,42],[380,14]],[[693,161],[802,85],[829,51],[842,19]]],"ap_ms":2044,"img":"img/02.jpg?v=3","ac":"audio/02_c.mp3","aa":"audio/02_aa.mp3","ap":"audio/02_ap.mp3","aw":["audio/02_w0.mp3","audio/02_w1.mp3","audio/02_w2.mp3"]},{"c":"静","p":"jìng","sp":{"syl":"jìng","type":"two","parts":["j","ìng"],"label":"两拼"},"w":[["安静","ān jìng"],["平静","píng jìng"],["风平浪静","fēng píng làng jìng"]],"s":["M 372 653 Q 478 677 483 680 Q 490 687 486 694 Q 480 704 455 711 Q 433 715 375 696 L 323 682 Q 253 669 200 664 Q 169 660 191 644 Q 230 623 277 635 Q 299 639 323 643 L 372 653 Z","M 364 552 Q 389 559 415 564 Q 446 573 451 577 Q 458 584 455 591 Q 448 600 425 605 Q 407 608 367 595 L 323 581 Q 310 580 301 575 Q 258 565 206 558 Q 178 552 198 540 Q 231 522 298 538 Q 310 541 323 543 L 364 552 Z","M 360 496 Q 361 524 364 552 L 367 595 Q 368 625 372 653 L 375 696 Q 375 723 391 779 Q 394 789 376 802 Q 345 820 322 824 Q 307 827 300 819 Q 293 812 301 798 Q 320 771 320 752 Q 321 718 323 682 L 323 643 Q 323 613 323 581 L 323 543 Q 322 518 321 487 C 320 457 359 466 360 496 Z","M 321 487 Q 149 451 88 445 Q 76 444 73 436 Q 70 426 85 415 Q 121 388 161 402 Q 320 456 473 477 Q 489 478 490 486 Q 491 498 474 506 Q 449 518 427 512 Q 390 505 360 496 L 321 487 Z","M 247 201 Q 248 234 253 258 L 256 283 Q 259 328 264 347 C 267 361 267 361 259 370 Q 246 391 212 391 Q 200 388 205 377 Q 239 286 194 144 Q 166 84 191 48 Q 195 36 205 41 Q 242 68 243 168 Q 243 171 244 173 L 247 201 Z","M 264 347 Q 348 375 365 369 Q 374 365 372 344 Q 384 214 377 113 Q 376 92 365 89 Q 355 85 304 93 Q 294 94 294 88 Q 295 82 309 75 Q 340 51 364 25 Q 377 12 390 14 Q 403 17 419 54 Q 438 91 435 129 Q 428 220 421 303 Q 418 337 432 363 Q 441 376 429 387 Q 414 399 383 408 Q 365 415 352 406 Q 342 399 320 391 Q 283 378 259 370 C 231 360 235 338 264 347 Z","M 253 258 Q 256 258 260 258 Q 308 268 343 275 Q 362 279 353 290 Q 343 300 322 303 Q 280 306 256 283 C 234 263 229 258 253 258 Z","M 244 173 Q 302 185 346 191 Q 365 195 357 206 Q 347 218 326 220 Q 302 221 247 201 C 219 191 215 167 244 173 Z","M 609 668 Q 627 689 648 715 Q 663 736 675 745 Q 682 752 679 764 Q 678 774 656 792 Q 637 808 622 808 Q 609 807 613 790 Q 632 748 506 599 Q 499 592 496 587 Q 493 580 504 580 Q 525 584 593 651 L 609 668 Z","M 659 527 Q 755 632 786 651 Q 802 661 792 673 Q 779 685 745 705 Q 729 711 715 701 Q 708 697 642 676 Q 626 672 609 668 C 580 661 573 659 593 651 Q 605 639 687 656 Q 694 657 697 655 Q 701 652 696 643 Q 662 570 640 536 Q 634 529 632 521 C 620 493 639 505 659 527 Z","M 802 340 Q 809 385 818 412 L 837 461 Q 847 482 861 495 Q 877 513 862 529 Q 846 541 795 563 Q 779 569 758 560 Q 706 539 659 527 L 632 521 Q 577 509 520 502 Q 505 501 507 492 Q 510 485 526 479 Q 548 469 580 480 Q 586 481 596 483 L 631 491 Q 685 504 740 514 Q 761 520 769 511 Q 781 501 776 448 L 770 408 Q 763 374 756 341 C 750 312 797 310 802 340 Z","M 818 412 Q 858 416 906 417 Q 957 417 964 426 Q 968 436 954 448 Q 900 484 842 463 Q 839 463 837 461 L 776 448 Q 689 436 668 427 L 620 419 Q 550 409 474 395 Q 456 394 470 379 Q 483 367 498 363 Q 516 359 530 364 Q 573 377 625 387 L 671 395 Q 687 401 770 408 L 818 412 Z","M 632 313 Q 568 303 515 295 Q 494 294 507 276 Q 519 260 572 269 Q 597 275 634 279 L 682 286 Q 742 295 820 302 Q 830 303 832 312 Q 832 319 802 340 C 790 349 785 348 756 341 Q 716 332 679 323 L 632 313 Z","M 625 387 Q 629 353 632 313 L 634 279 Q 634 120 620 83 Q 616 74 612 66 Q 611 60 604 58 Q 591 55 508 75 Q 501 76 498 73 Q 497 69 505 61 Q 563 9 595 -30 Q 605 -43 613 -41 Q 623 -40 643 -21 Q 688 18 689 157 Q 686 262 682 286 L 679 323 Q 675 377 672 393 Q 671 394 671 395 L 668 427 Q 668 440 668 452 Q 667 470 656 477 Q 643 486 631 491 C 604 505 582 509 596 483 Q 612 459 620 419 L 625 387 Z"],"m":[[[193,655],[215,649],[266,652],[433,690],[478,688]],[[200,550],[269,549],[398,583],[445,586]],[[311,810],[353,775],[342,518],[326,494]],[[84,432],[147,425],[396,486],[447,494],[480,489]],[[219,379],[237,359],[239,293],[202,52]],[[266,366],[275,361],[366,390],[401,368],[397,303],[407,152],[401,85],[382,58],[300,88]],[[257,264],[290,283],[346,284]],[[251,179],[260,192],[304,202],[330,205],[349,200]],[[623,796],[645,760],[625,723],[547,625],[504,589]],[[598,654],[699,675],[734,667],[736,662],[673,560],[639,523]],[[515,493],[568,492],[758,538],[793,532],[816,507],[783,362],[764,346]],[[472,387],[520,382],[695,418],[866,442],[912,442],[957,431]],[[512,285],[560,283],[753,318],[800,320],[823,311]],[[603,480],[629,468],[640,454],[654,350],[661,189],[651,72],[630,27],[615,15],[504,69]]],"ap_ms":1851,"img":"img/03.jpg?v=3","ac":"audio/03_c.mp3","aa":"audio/03_aa.mp3","ap":"audio/03_ap.mp3","aw":["audio/03_w0.mp3","audio/03_w1.mp3","audio/03_w2.mp3"]},{"c":"远","p":"yuǎn","sp":{"syl":"yuǎn","type":"zhengti","parts":["yuǎn"],"label":"整体认读"},"w":[["远方","yuǎn fāng"],["遥远","yáo yuǎn"],["遥远星空","yáo yuǎn xīng kōng"]],"s":["M 507 675 Q 467 665 498 648 Q 555 627 609 647 Q 670 663 733 682 Q 761 692 766 696 Q 775 706 769 715 Q 759 728 726 733 Q 692 736 659 720 Q 628 707 592 695 Q 553 683 507 675 Z","M 659 493 Q 698 505 842 528 Q 852 527 862 540 Q 863 553 838 562 Q 805 583 720 554 Q 687 547 655 536 Q 607 524 419 490 Q 389 486 413 468 Q 449 444 472 449 Q 487 456 623 485 L 659 493 Z","M 506 420 Q 516 326 387 207 Q 381 200 387 198 Q 409 194 466 236 Q 515 272 556 361 Q 563 374 571 389 Q 578 396 573 405 Q 567 414 542 428 Q 523 438 515 436 Q 505 432 506 420 Z","M 923 236 Q 910 264 896 347 Q 895 362 889 366 Q 883 369 879 353 Q 857 265 839 236 Q 832 226 807 220 Q 750 208 705 229 Q 671 248 671 312 Q 672 372 687 451 Q 691 467 681 478 Q 672 487 659 493 C 634 509 615 514 623 485 Q 623 482 625 478 Q 637 441 634 405 Q 625 270 637 232 Q 641 213 657 197 Q 726 142 853 168 Q 854 169 858 169 Q 888 178 917 199 Q 935 212 923 236 Z","M 292 736 Q 320 714 349 685 Q 365 672 383 672 Q 395 673 400 688 Q 406 706 394 739 Q 382 770 285 791 Q 267 795 260 791 Q 254 787 256 772 Q 260 759 292 736 Z","M 334 196 Q 355 223 345 267 Q 338 288 312 329 Q 290 368 323 429 Q 342 466 362 488 Q 384 506 364 522 Q 345 538 309 552 Q 287 565 269 547 Q 235 525 192 509 Q 134 487 116 490 Q 109 490 106 485 Q 105 481 113 476 Q 155 455 259 494 Q 269 497 278 485 Q 300 463 278 432 Q 227 375 272 315 Q 308 251 302 200 C 301 170 319 170 334 196 Z","M 302 200 Q 257 204 212 190 Q 173 177 113 174 Q 106 174 102 166 Q 99 159 107 148 Q 123 129 147 116 Q 159 110 177 123 Q 255 174 328 156 Q 392 140 520 80 Q 742 -32 824 -5 Q 887 14 941 51 Q 965 66 940 67 Q 721 67 578 111 Q 499 135 401 175 Q 367 191 334 196 L 302 200 Z"],"m":[[[499,663],[554,660],[698,703],[757,707]],[[414,480],[464,473],[606,501],[773,543],[818,547],[851,541]],[[519,423],[538,394],[505,316],[483,281],[448,243],[391,203]],[[630,483],[659,459],[650,329],[653,268],[667,227],[697,203],[745,189],[788,188],[841,198],[871,215],[882,226],[888,360]],[[267,782],[357,728],[380,692]],[[113,483],[139,480],[176,486],[278,520],[293,520],[318,501],[314,462],[283,399],[277,368],[285,334],[321,263],[323,218],[308,206]],[[114,162],[157,147],[252,178],[316,179],[374,164],[625,65],[762,33],[820,33],[944,59]]],"ap_ms":1880,"img":"img/04.jpg?v=3","ac":"audio/04_c.mp3","aa":"audio/04_aa.mp3","ap":"audio/04_ap.mp3","aw":["audio/04_w0.mp3","audio/04_w1.mp3","audio/04_w2.mp3"]}];
-
 (function () {
+  var MANIFEST = null;
+  var ACTIVE_PART = null;
+  var ITEMS = [];
+  var PART_CACHE = {};
+
   var curIdx = 0;
+  var playing = true;
+  var soundOn = true;
+  var randomMode = false;
   var forceAuto = false;
+  var qsPart = null;
+  var qsIdx = null;
+
   try {
     var qs = window.location.search || "";
-    var mIdx = qs.match(/idx=(\d+)/);
-    if (mIdx) curIdx = Math.max(0, Math.min(HANZI_DATA.length - 1, parseInt(mIdx[1], 10) - 1));
+    var mp = qs.match(/part=([a-z0-9_]+)/i);
+    if (mp) qsPart = mp[1];
+    var mi = qs.match(/idx=(\d+)/);
+    if (mi) qsIdx = parseInt(mi[1], 10) - 1;
     if (qs.indexOf("autostart=1") !== -1) forceAuto = true;
   } catch (e) {}
 
-  var playing = true;
-  var soundOn = true;
   var timers = [];
   var animToken = 0;
   var rafId = null;
@@ -280,16 +379,41 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
   var elPinyinRow = document.getElementById("pinyin-row");
   var elFormula = document.getElementById("pinyin-formula");
   var elPinyin = document.getElementById("pinyin");
+  var elPolyTag = document.getElementById("poly-tag");
   var elHeroSvg = document.getElementById("hero-svg");
   var elIllus = document.getElementById("illus-img");
   var elWords = document.getElementById("words-row");
   var elControls = document.getElementById("controls");
   var elOverlay = document.getElementById("overlay");
+  var elStartBtn = document.getElementById("btn-start");
+  var elStartSub = document.getElementById("start-sub");
+  var elDrawerMask = document.getElementById("drawer-mask");
+  var elPartTabs = document.getElementById("part-tabs");
+  var elDrawerGrid = document.getElementById("drawer-grid");
 
   var audioEl = document.createElement("audio");
   audioEl.setAttribute("playsinline", "true");
+  var preloadImg = new Image();
+  var preloadAudio = document.createElement("audio");
+  preloadAudio.preload = "auto";
 
-  /* Dynamic zero-overlap layout: Dominant GIANT character + larger frameless watercolor blended onto canvas */
+  function loadJson(url, cb) {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url + (url.indexOf("?") === -1 ? "?v=20261227" : ""), true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200 || xhr.status === 0) {
+          try { cb(null, JSON.parse(xhr.responseText)); }
+          catch (err) { cb(err, null); }
+        } else {
+          cb(new Error("HTTP " + xhr.status), null);
+        }
+      }
+    };
+    xhr.send();
+  }
+
+  /* Dynamic zero-overlap layout: Dominant GIANT character + generous frameless watercolor (84%) */
   function fitLayout() {
     var aw = elHeroArea.clientWidth;
     var ah = elHeroArea.clientHeight;
@@ -300,7 +424,6 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
       charSize = Math.floor(Math.min(aw - 12, (ah - 14) * 0.58));
       imgSize = Math.floor(Math.min(charSize * 0.84, ah - charSize - 14));
     } else {
-      // Dominant giant character + generous frameless watercolor (~84% of char size)
       var maxCharByW = Math.floor((aw - 20) / 1.84);
       charSize = Math.floor(Math.min(ah - 6, maxCharByW));
       imgSize = Math.floor(charSize * 0.84);
@@ -366,8 +489,9 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
     return Math.max(s, 60);
   }
 
-  function buildFormula(sp) {
-    if (!sp) return "";
+  function buildFormula(spList) {
+    if (!spList || !spList.length) return "";
+    var sp = spList[0];
     if (sp.type === "zhengti") return '<span class="py-zt">整体认读</span>';
     if (sp.type === "zero" || sp.parts.length < 2) return '<span class="py-zt">直接认读</span>';
     var h = '<span class="py-spell">';
@@ -452,35 +576,6 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
     return animEls;
   }
 
-  function buildStrip(item) {
-    var strokes = item.s;
-    var n = strokes.length;
-    var boxW = n <= 12 ? 44 : (n <= 15 ? 38 : 34);
-    var html = "";
-    for (var i = 0; i < n; i++) {
-      var ps = "";
-      for (var g = 0; g < n; g++) ps += '<path d="' + strokes[g] + '" fill="#EFEAE0"/>';
-      for (var p = 0; p < i; p++) ps += '<path d="' + strokes[p] + '" fill="#353A42"/>';
-      ps += '<path d="' + strokes[i] + '" fill="#D14334"/>';
-      html += '<div class="mini-step" data-st="' + i + '">'
-        + '<div class="mini-box" style="width:' + boxW + 'px;height:' + boxW + 'px;">'
-        + '<svg viewBox="0 0 1024 1024" width="100%" height="100%">'
-        + '<line x1="0" y1="512" x2="1024" y2="512" stroke="#EFE4D8" stroke-width="18"/>'
-        + '<line x1="512" y1="0" x2="512" y2="1024" stroke="#EFE4D8" stroke-width="18"/>'
-        + '<g transform="translate(56,56) scale(0.89) scale(1,-1) translate(0,-900)">' + ps + '</g>'
-        + '</svg></div>'
-        + '<div class="mini-num">' + (i + 1) + '</div></div>';
-    }
-    elStrip.innerHTML = html;
-  }
-
-  function setActiveMini(stepIdx) {
-    var list = elStrip.querySelectorAll(".mini-step");
-    for (var i = 0; i < list.length; i++) {
-      list[i].className = (i === stepIdx) ? "mini-step active" : "mini-step";
-    }
-  }
-
   function runPass(animEls, startK, strokeMs, gapMs, token, doneCb) {
     cancelRaf();
     var n = animEls.length;
@@ -528,31 +623,65 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
     nextStroke(startK);
   }
 
+  function preloadNext(nextIndex) {
+    if (!ITEMS.length) return;
+    var nxt = ITEMS[(nextIndex + ITEMS.length) % ITEMS.length];
+    if (!nxt) return;
+    preloadImg.src = "img/" + nxt.code + ".jpg?v=1";
+    try { preloadAudio.src = "audio/" + nxt.code + "_c.mp3"; } catch (e) {}
+  }
+
+  function getNextIndex() {
+    if (randomMode && ITEMS.length > 1) {
+      var r = Math.floor(Math.random() * ITEMS.length);
+      if (r === curIdx) r = (curIdx + 1) % ITEMS.length;
+      return r;
+    }
+    return (curIdx + 1) % ITEMS.length;
+  }
+
   function renderChar(idx) {
+    if (!ITEMS.length) return;
     clearTimers();
     animToken++;
     var token = animToken;
-    curIdx = (idx + HANZI_DATA.length) % HANZI_DATA.length;
+    curIdx = (idx + ITEMS.length) % ITEMS.length;
 
-    var item = HANZI_DATA[curIdx];
-    elCorner.textContent = pad3(curIdx + 1) + " / " + HANZI_DATA.length;
+    try {
+      localStorage.setItem("hf_part", ACTIVE_PART.id);
+      localStorage.setItem("hf_idx", String(curIdx));
+    } catch (e) {}
+
+    var item = ITEMS[curIdx];
+    var code = item.code;
+    elCorner.textContent = ACTIVE_PART.title + " · " + pad3(curIdx + 1) + " / " + ITEMS.length;
     elPinyinRow.className = "pinyin-row";
     elFormula.innerHTML = buildFormula(item.sp);
     elPinyin.textContent = item.p;
-    elIllus.src = item.img;
+    if (item.d) {
+      elPinyin.className = "pinyin poly";
+      elPolyTag.className = "poly-tag show";
+    } else {
+      elPinyin.className = "pinyin";
+      elPolyTag.className = "poly-tag";
+    }
+    elIllus.src = "img/" + code + ".jpg?v=1";
 
     var wHtml = "";
     for (var i = 0; i < item.w.length; i++) {
-      var word = item.w[i][0];
-      var py = item.w[i][1];
+      var word = item.w[i];
       var rendered = "";
       for (var c = 0; c < word.length; c++) {
         var ch = word.charAt(c);
         rendered += (ch === item.c) ? ('<span class="hl">' + ch + '</span>') : ch;
       }
-      var cls = word.length >= 4 ? "word-card w-wide" : "word-card";
+      var cls = "word-card";
+      if (word.length >= 4) cls += " w-wide";
+      if (item.d && i === 2) cls += " w-alt";
       var txtCls = word.length >= 4 ? "word-txt len4" : "word-txt";
+      var badge = (item.d && i === 2 && item.alt_py) ? ('<span class="alt-badge">' + item.alt_py + '</span>') : "";
       wHtml += '<div class="' + cls + '" data-wi="' + i + '">'
+        + badge
         + '<div class="' + txtCls + '">' + rendered + '</div></div>';
     }
     elWords.innerHTML = wHtml;
@@ -560,43 +689,48 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
     currentAnimEls = buildHero(item);
     fitLayout();
 
-    /* === Natural 4-Phase Child-Centered Teaching Flow === */
-    /* Phase 1: Hear whole character naturally first ("花") */
-    playAudio(item.ac);
+    // Silently preload next character's image & intro audio
+    var nextIdx = getNextIndex();
+    later(function () { preloadNext(nextIdx); }, 1500);
 
-    /* Phase 2: 1st stroke-by-stroke pass -> then read 3 words in context */
+    /* === Natural 4-Phase Child-Centered Teaching Flow === */
+    /* Phase 1: Hear whole character naturally first */
+    playAudio("audio/" + code + "_c.mp3");
+
+    /* Phase 2: 1st stroke-by-stroke pass -> hear 3 words in context */
     later(function () {
       if (token !== animToken) return;
       runPass(currentAnimEls, 0, 560, 120, token, function () {
         if (token !== animToken) return;
         later(function () {
           if (token !== animToken) return;
-          playAudio(item.aa);
+          playAudio("audio/" + code + "_aa.mp3");
         }, 260);
 
-        /* Phase 3: After words finish (~4.6s), focus Pinyin bar + play authentic Pinyin blending + 2nd writing pass! */
+        /* Phase 3: Focus Pinyin bar + play authentic standard Pinyin blending + 2nd writing pass */
+        var wordsWait = Math.max(4200, (item.aa_ms || 4200) + 650);
         later(function () {
           if (token !== animToken) return;
           elPinyinRow.className = "pinyin-row focus-spell";
-          playAudio(item.ap);
+          playAudio("audio/" + code + "_ap.mp3");
 
           later(function () {
             if (token !== animToken) return;
             runPass(currentAnimEls, 0, 380, 90, token, function () {
               if (token !== animToken) return;
               elPinyinRow.className = "pinyin-row";
-              /* Phase 4: Gentle final repeat of character -> transition to next */
+              /* Phase 4: Gentle final char repeat -> transition to next */
               later(function () {
                 if (token !== animToken) return;
-                playAudio(item.ac);
+                playAudio("audio/" + code + "_c.mp3");
               }, 220);
               later(function () {
                 if (token !== animToken || !playing) return;
-                renderChar(curIdx + 1);
+                renderChar(nextIdx);
               }, 3000);
             });
           }, item.ap_ms || 2400);
-        }, 4800);
+        }, wordsWait);
       });
     }, 1100);
   }
@@ -607,20 +741,68 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
     ctrlTimer = setTimeout(function () { elControls.className = "controls hidden"; }, 4500);
   }
 
+  function loadPart(partObj, startIdx, autoRender) {
+    ACTIVE_PART = partObj;
+    if (PART_CACHE[partObj.id]) {
+      ITEMS = PART_CACHE[partObj.id];
+      if (autoRender) renderChar(startIdx || 0);
+      return;
+    }
+    loadJson(partObj.file, function (err, data) {
+      if (err || !data || !data.length) return;
+      PART_CACHE[partObj.id] = data;
+      ITEMS = data;
+      if (autoRender) renderChar(startIdx || 0);
+    });
+  }
+
+  function openDrawer() {
+    if (!MANIFEST) return;
+    // Render part switcher tabs
+    var th = "";
+    for (var i = 0; i < MANIFEST.parts.length; i++) {
+      var p = MANIFEST.parts[i];
+      var cls = "ptab";
+      if (ACTIVE_PART && p.id === ACTIVE_PART.id) cls += " active";
+      if (!p.ready) cls += " disabled";
+      var label = p.title + " (" + p.sub + ")" + (p.ready ? "" : " · 绘图中");
+      th += '<button class="' + cls + '" data-pid="' + p.id + '"' + (p.ready ? '' : ' disabled') + '>' + label + '</button>';
+    }
+    elPartTabs.innerHTML = th;
+
+    // Render character grid for active part
+    var gh = "";
+    for (var j = 0; j < ITEMS.length; j++) {
+      var it = ITEMS[j];
+      var dot = it.d ? '<span class="pick-dot"></span>' : '';
+      var curCls = (j === curIdx) ? "pick-cell cur" : "pick-cell";
+      gh += '<div class="' + curCls + '" data-i="' + j + '">'
+        + dot
+        + '<div class="pick-ch">' + it.c + '</div>'
+        + '<div class="pick-id">' + it.id + '</div></div>';
+    }
+    elDrawerGrid.innerHTML = gh;
+    elDrawerMask.className = "drawer-mask open";
+  }
+
+  /* Event bindings */
   elPinyinRow.addEventListener("click", function (e) {
     e.stopPropagation();
+    if (!ITEMS.length) return;
     elPinyinRow.className = "pinyin-row focus-spell";
-    playAudio(HANZI_DATA[curIdx].ap);
+    playAudio("audio/" + ITEMS[curIdx].code + "_ap.mp3");
     later(function () { elPinyinRow.className = "pinyin-row"; }, 2600);
   });
   elGridWrap.addEventListener("click", function (e) {
     e.stopPropagation();
-    playAudio(HANZI_DATA[curIdx].ac);
+    if (!ITEMS.length) return;
+    playAudio("audio/" + ITEMS[curIdx].code + "_c.mp3");
     showControls();
   });
   elIllusWrap.addEventListener("click", function (e) {
     e.stopPropagation();
-    playAudio(HANZI_DATA[curIdx].aa);
+    if (!ITEMS.length) return;
+    playAudio("audio/" + ITEMS[curIdx].code + "_aa.mp3");
     showControls();
   });
   elWords.addEventListener("click", function (e) {
@@ -629,33 +811,64 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
       if (node.getAttribute && node.getAttribute("data-wi") !== null) {
         e.stopPropagation();
         var wi = parseInt(node.getAttribute("data-wi"), 10);
-        playAudio(HANZI_DATA[curIdx].aw[wi]);
+        playAudio("audio/" + ITEMS[curIdx].code + "_w" + wi + ".mp3");
         return;
       }
       node = node.parentNode;
     }
   });
   document.getElementById("stage").addEventListener("click", showControls);
+  elCorner.addEventListener("click", function (e) { e.stopPropagation(); openDrawer(); });
+  document.getElementById("drawer-close").addEventListener("click", function () { elDrawerMask.className = "drawer-mask"; });
+  elDrawerMask.addEventListener("click", function (e) { if (e.target === elDrawerMask) elDrawerMask.className = "drawer-mask"; });
 
-  document.getElementById("btn-start").addEventListener("click", function (e) {
+  elPartTabs.addEventListener("click", function (e) {
+    var pid = e.target && e.target.getAttribute && e.target.getAttribute("data-pid");
+    if (!pid || !MANIFEST) return;
+    for (var i = 0; i < MANIFEST.parts.length; i++) {
+      var p = MANIFEST.parts[i];
+      if (p.id === pid && p.ready) {
+        loadPart(p, 0, true);
+        elDrawerMask.className = "drawer-mask";
+        return;
+      }
+    }
+  });
+
+  elDrawerGrid.addEventListener("click", function (e) {
+    var node = e.target;
+    while (node && node !== elDrawerGrid) {
+      if (node.getAttribute && node.getAttribute("data-i") !== null) {
+        var ti = parseInt(node.getAttribute("data-i"), 10);
+        elDrawerMask.className = "drawer-mask";
+        renderChar(ti);
+        return;
+      }
+      node = node.parentNode;
+    }
+  });
+
+  elStartBtn.addEventListener("click", function (e) {
     e.stopPropagation();
     elOverlay.style.display = "none";
     playing = true;
     renderChar(curIdx);
   });
+
   document.getElementById("btn-prev").addEventListener("click", function (e) {
     e.stopPropagation(); showControls(); renderChar(curIdx - 1);
   });
   document.getElementById("btn-next").addEventListener("click", function (e) {
-    e.stopPropagation(); showControls(); renderChar(curIdx + 1);
+    e.stopPropagation(); showControls(); renderChar(getNextIndex());
   });
   document.getElementById("btn-replay").addEventListener("click", function (e) {
     e.stopPropagation(); showControls(); renderChar(curIdx);
   });
   document.getElementById("btn-spell").addEventListener("click", function (e) {
     e.stopPropagation(); showControls();
+    if (!ITEMS.length) return;
     elPinyinRow.className = "pinyin-row focus-spell";
-    playAudio(HANZI_DATA[curIdx].ap);
+    playAudio("audio/" + ITEMS[curIdx].code + "_ap.mp3");
   });
   document.getElementById("btn-play").addEventListener("click", function (e) {
     e.stopPropagation(); showControls();
@@ -663,18 +876,74 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
     this.textContent = playing ? "暂停" : "继续";
     if (playing) renderChar(curIdx);
   });
+  document.getElementById("btn-mode").addEventListener("click", function (e) {
+    e.stopPropagation(); showControls();
+    randomMode = !randomMode;
+    this.textContent = randomMode ? "随机" : "顺序";
+  });
   document.getElementById("btn-sound").addEventListener("click", function (e) {
     e.stopPropagation(); showControls();
     soundOn = !soundOn;
     this.textContent = soundOn ? "声音：开" : "声音：关";
     if (!soundOn) { try { audioEl.pause(); } catch (err) {} }
   });
+  document.getElementById("btn-list").addEventListener("click", function (e) {
+    e.stopPropagation(); openDrawer();
+  });
 
+  /* Bootstrap: load data/manifest.json -> load active part */
   fitLayout();
-  if (forceAuto) {
-    elOverlay.style.display = "none";
-    renderChar(curIdx);
-  }
+  loadJson("data/manifest.json", function (err, man) {
+    if (err || !man || !man.parts || !man.parts.length) {
+      elStartSub.innerHTML = "字库加载失败，请刷新页面重试。";
+      return;
+    }
+    MANIFEST = man;
+    var savedPartId = null;
+    var savedIdx = 0;
+    try {
+      savedPartId = localStorage.getItem("hf_part");
+      var si = parseInt(localStorage.getItem("hf_idx"), 10);
+      if (!isNaN(si) && si >= 0) savedIdx = si;
+    } catch (e) {}
+
+    var targetPartId = qsPart || savedPartId || man.parts[0].id;
+    var chosen = man.parts[0];
+    for (var i = 0; i < man.parts.length; i++) {
+      if (man.parts[i].id === targetPartId && man.parts[i].ready) {
+        chosen = man.parts[i];
+        break;
+      }
+    }
+    if (qsIdx !== null && qsIdx >= 0) curIdx = qsIdx;
+    else curIdx = savedIdx;
+
+    var readyCount = 0;
+    for (var r = 0; r < man.parts.length; r++) {
+      if (man.parts[r].ready) readyCount += man.parts[r].count;
+    }
+
+    loadJson(chosen.file, function (e2, data) {
+      if (e2 || !data || !data.length) {
+        elStartSub.innerHTML = "分辑数据加载失败，请刷新重试。";
+        return;
+      }
+      ACTIVE_PART = chosen;
+      PART_CACHE[chosen.id] = data;
+      ITEMS = data;
+      if (curIdx >= ITEMS.length) curIdx = 0;
+
+      elStartSub.innerHTML = "已就绪 " + readyCount + " 字（" + chosen.title + " · " + chosen.sub + "）<br>"
+        + "大字楷体笔顺 · 水彩绘本插画 · 晓晓播音 + 正规拼音拼读";
+      elStartBtn.disabled = false;
+      elStartBtn.textContent = "开始轮播";
+
+      if (forceAuto) {
+        elOverlay.style.display = "none";
+        renderChar(curIdx);
+      }
+    });
+  });
 })();
 </script>
 </body>
