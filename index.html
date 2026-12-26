@@ -123,10 +123,10 @@
     -webkit-mix-blend-mode: multiply;
   }
 
-  /* WORDS ROW: 1 clean horizontal row at bottom, generous size, never overlaps hero cards */
+  /* WORDS ROW: Bold oversized KaiTi words, tight clean padding, NO tiny word pinyin */
   .words-row {
-    height: 92px; -webkit-flex-shrink: 0; flex-shrink: 0;
-    margin-top: 12px;
+    height: 88px; -webkit-flex-shrink: 0; flex-shrink: 0;
+    margin-top: 10px;
     display: -webkit-flex; display: flex;
     -webkit-align-items: stretch; align-items: stretch;
     -webkit-justify-content: space-between; justify-content: space-between;
@@ -135,9 +135,8 @@
     -webkit-flex: 1; flex: 1; min-width: 0;
     background: #FFFEFA; border: 1.5px solid #E5DAC8; border-radius: 16px;
     box-shadow: 0 3px 10px rgba(100, 82, 54, 0.04);
-    margin: 0 6px; padding: 6px 10px;
+    margin: 0 5px; padding: 2px 8px;
     display: -webkit-flex; display: flex;
-    -webkit-flex-direction: column; flex-direction: column;
     -webkit-align-items: center; align-items: center;
     -webkit-justify-content: center; justify-content: center;
     cursor: pointer;
@@ -145,15 +144,14 @@
   }
   .word-card:first-child { margin-left: 0; }
   .word-card:last-child { margin-right: 0; }
-  .word-card.w-wide { -webkit-flex: 1.28; flex: 1.28; }
+  .word-card.w-wide { -webkit-flex: 1.38; flex: 1.38; }
   .word-card.speaking, .word-card:active { background: #FFF4EC; border-color: #D14334; }
-  .word-py { font-size: 15px; color: #8A8174; line-height: 1.15; margin-bottom: 3px; white-space: nowrap; }
   .word-txt {
-    font-size: 38px; line-height: 1.1; letter-spacing: 4px;
+    font-size: 54px; line-height: 1; letter-spacing: 6px;
     font-family: "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", serif;
     color: #1E2228; white-space: nowrap;
   }
-  .word-txt.len4 { font-size: 34px; letter-spacing: 2px; }
+  .word-txt.len4 { font-size: 46px; letter-spacing: 3px; }
   .hl { color: #D14334; font-weight: 700; }
 
   /* Floating Controls */
@@ -197,12 +195,12 @@
   }
 
   @media (max-height: 660px) {
-    .top-pinyin-wrap { height: 52px; }
+    .top-pinyin-wrap { height: 50px; }
     .pinyin { font-size: 40px; }
     .py-spell { font-size: 23px; padding: 2px 10px; }
-    .words-row { height: 78px; margin-top: 10px; }
-    .word-txt { font-size: 31px; }
-    .word-txt.len4 { font-size: 27px; }
+    .words-row { height: 74px; margin-top: 8px; }
+    .word-txt { font-size: 44px; letter-spacing: 4px; }
+    .word-txt.len4 { font-size: 38px; letter-spacing: 2px; }
   }
   @media (orientation: portrait) {
     .hero-area { -webkit-flex-direction: column; flex-direction: column; }
@@ -555,7 +553,6 @@ var HANZI_DATA = [{"c":"花","p":"huā","sp":{"syl":"huā","type":"three","parts
       var cls = word.length >= 4 ? "word-card w-wide" : "word-card";
       var txtCls = word.length >= 4 ? "word-txt len4" : "word-txt";
       wHtml += '<div class="' + cls + '" data-wi="' + i + '">'
-        + '<div class="word-py">' + py + '</div>'
         + '<div class="' + txtCls + '">' + rendered + '</div></div>';
     }
     elWords.innerHTML = wHtml;
