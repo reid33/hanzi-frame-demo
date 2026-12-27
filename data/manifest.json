@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.27.v2",
+  "version": "2026.12.27.v3",
   "total": 300,
   "parts": [
     {
@@ -20,7 +20,7 @@
       "end": 200,
       "count": 100,
       "file": "data/part02.json",
-      "ready": false
+      "ready": true
     },
     {
       "id": "p3",
